@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio dell'espresso</title>
+<meta name="description" content="Un gioco per imparare la fisica dell'espresso: estrai shot virtuali, centra il bersaglio, risolvi casi e quiz. Basato su The Physics of Espresso di Jonathan Gagné.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<style>
+:root{
+  --paper:#EDEFEA; --panel:#F8F9F6; --rule:#C7CDC5; --grid:#DDE2DA;
+  --ink:#1F2A27; --ink2:#55615C; --espresso:#4B2E22; --crema:#C8873A;
+  --press:#2E5E8C; --target:#5E8C61; --bad:#B4483A;
+  --r:6px; --font:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;background-attachment:fixed}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;margin-bottom:18px}
+header.top h1{font-size:clamp(2rem,6vw,3.4rem);line-height:.95;margin:0;font-weight:750;font-stretch:80%;letter-spacing:-.02em;font-variation-settings:"wdth" 78}
+header.top p{margin:6px 0 0;max-width:56ch;color:var(--ink2)}
+.score{margin-left:auto;display:flex;gap:8px}
+.pill{background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:.9rem;white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+nav.tabs button{font:inherit;font-weight:600;background:none;border:0;padding:10px 16px 8px;color:var(--ink2);cursor:pointer;border-radius:var(--r) var(--r) 0 0}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible,.lvl:focus-visible{outline:3px solid var(--crema);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r)}
+/* livelli */
+.levels{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.lvl{flex:0 0 auto;font:inherit;text-align:left;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;cursor:pointer;min-width:140px}
+.lvl small{display:block;color:var(--ink2);font-size:.78rem}
+.lvl .st{color:var(--crema);letter-spacing:1px;font-size:.85rem;margin-left:6px}
+.lvl[aria-current="true"]{border-color:var(--espresso);box-shadow:inset 0 0 0 1px var(--espresso);background:#fff}
+.brief{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:14px 16px;margin-bottom:16px}
+.brief h2{margin:0;font-size:1.35rem;line-height:1.15}
+.brief .bag{color:var(--ink2);margin:2px 0 0}
+.brief .goal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.92rem}
+.brief .goal span{background:rgba(94,140,97,.14);border-radius:4px;padding:2px 8px}
+.brief .lesson{grid-column:1/-1;margin:2px 0 0;font-size:.95rem}
+.brief .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.btn2{font:inherit;font-size:.88rem;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:5px 10px;cursor:pointer;color:var(--ink)}
+.btn2:hover{border-color:var(--ink2)}
+.free{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.free select,.free input[type=number]{font:inherit;padding:3px 6px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink)}
+/* simulatore */
+.sim{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:16px;align-items:start}
+.controls{padding:6px 16px 16px;position:sticky;top:10px}
+fieldset{border:0;border-top:1px solid var(--rule);margin:10px 0 0;padding:10px 0 0}
+fieldset:first-of-type{border-top:0}
+legend{font-weight:700;font-size:1.02rem;padding:0}
+.ctl{margin:10px 0 0}
+.ctl .lab{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}
+.ctl .lab output{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.ctl .hint{font-size:.78rem;color:var(--ink2);display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--espresso);margin:6px 0 0;height:24px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{font-size:.86rem;border:1px solid var(--rule);background:#fff;border-radius:4px;padding:4px 9px;cursor:pointer;user-select:none}
+.seg input:checked+label{background:var(--espresso);border-color:var(--espresso);color:#fff}
+.go{width:100%;margin-top:16px;font:inherit;font-size:1.15rem;font-weight:700;background:var(--espresso);color:#fff;border:0;border-radius:var(--r);padding:13px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:progress}
+.instr{display:grid;gap:16px}
+.card{padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.legend{display:flex;gap:12px;font-size:.8rem;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
+canvas{display:block;width:100%}
+.live{display:flex;gap:18px;font-variant-numeric:tabular-nums;font-size:.95rem;color:var(--ink2)}
+.live b{color:var(--ink);font-size:1.25rem;font-variation-settings:"wdth" 80}
+.readouts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
+.ro{border-left:3px solid var(--rule);padding:2px 0 2px 9px}
+.ro span{display:block;font-size:.78rem;color:var(--ink2)}
+.ro b{white-space:nowrap;font-size:1.7rem;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 75}
+.ro.ok{border-color:var(--target)} .ro.no{border-color:var(--bad)}
+.verdict{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.verdict .taste{font-size:1.3rem;font-weight:700;margin:0}
+.verdict .stars{font-size:1.6rem;color:var(--crema);letter-spacing:3px;align-self:start}
+.verdict .stars .off{color:var(--rule)}
+.verdict p{grid-column:1/-1;margin:0;color:var(--ink2)}
+.tips{grid-column:1/-1;margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.tips li{background:#fff;border:1px solid var(--rule);border-left:3px solid var(--crema);border-radius:4px;padding:7px 10px;font-size:.93rem}
+.tips li em{font-style:normal;color:var(--ink2);font-size:.82rem;white-space:nowrap}
+.twin{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+.empty{color:var(--ink2);font-size:.95rem;margin:4px 0 0}
+.puckwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.puckwrap p{margin:0;font-size:.88rem;color:var(--ink2);text-align:center;max-width:32ch}
+.streak{font-size:.92rem;margin-top:8px}
+/* quiz e diagnosi */
+.qwrap{max-width:760px;margin:0 auto}
+.qcard{padding:20px}
+.qmeta{display:flex;justify-content:space-between;color:var(--ink2);font-size:.9rem;margin-bottom:8px}
+.bar{height:4px;background:var(--grid);border-radius:2px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--espresso);width:0;transition:width .3s}
+.qcard h2{font-size:1.4rem;line-height:1.25;margin:0 0 14px}
+.scen{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:11px 14px;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--ink2)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--target);background:#EAF2EA;box-shadow:inset 3px 0 0 var(--target)}
+.opt.wrong{border-color:var(--bad);background:#F6E9E6;box-shadow:inset 3px 0 0 var(--bad)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:var(--r);background:#fff;border:1px solid var(--rule)}
+.expl b{display:block;margin-bottom:2px}
+.expl em{font-style:normal;color:var(--ink2);font-size:.85rem}
+.next{margin-top:14px;font:inherit;font-weight:700;background:var(--espresso);color:#fff;border:0;border-radius:var(--r);padding:10px 18px;cursor:pointer}
+.end h2{font-size:2rem;margin:0 0 6px}
+footer{margin-top:28px;color:var(--ink2);font-size:.85rem;max-width:70ch}
+footer a{color:inherit}
+[hidden]{display:none!important}
+@media (max-width:860px){
+  .sim{grid-template-columns:1fr}
+  .controls{position:static}
+  .twin{grid-template-columns:1fr}
+  .readouts{grid-template-columns:repeat(3,1fr)}
+  .score{margin-left:0}
+  .brief{grid-template-columns:1fr}
+  .brief .side{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  .ro b{font-size:1.35rem}
+  .live{gap:12px;font-size:.88rem;flex-wrap:wrap}
+  .live b{font-size:1.1rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>Laboratorio<br>dell'espresso</h1>
+    <p>Estrai shot virtuali, centra il bersaglio e scopri perché funziona. Un gioco basato su <i>The Physics of Espresso</i> di Jonathan Gagné.</p>
+  </div>
+  <div class="score" aria-live="polite">
+    <span class="pill">Stelle <b id="sStars">0</b></span>
+    <span class="pill">Quiz <b id="sQuiz">–</b></span>
+    <span class="pill">Casi <b id="sCases">–</b></span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" aria-controls="tab-sim" id="t-sim">Simulatore</button>
+  <button role="tab" aria-selected="false" aria-controls="tab-quiz" id="t-quiz">Quiz</button>
+  <button role="tab" aria-selected="false" aria-controls="tab-case" id="t-case">Diagnosi</button>
+</nav>
+
+<section id="tab-sim" role="tabpanel" aria-labelledby="t-sim">
+  <div class="levels" id="levels" aria-label="Livelli"></div>
+  <div class="brief panel" id="brief"></div>
+  <div class="sim">
+    <form class="controls panel" id="controls" onsubmit="return false"></form>
+    <div class="instr">
+      <div class="card panel">
+        <div class="cardhead">
+          <h3>Lo shot</h3>
+          <div class="legend"><span><i style="background:var(--press)"></i>pressione (bar)</span><span><i style="background:var(--crema)"></i>portata (g/s)</span><span><i style="background:var(--espresso);opacity:.35;height:8px"></i>peso in tazza (g)</span></div>
+        </div>
+        <div class="live"><span>Tempo <b id="lvT">0,0</b> s</span><span>In tazza <b id="lvW">0,0</b> g</span><span>Pressione <b id="lvP">0,0</b> bar</span></div>
+        <canvas id="cShot" height="230" aria-label="Grafico di pressione, portata e peso durante lo shot" role="img"></canvas>
+        <div id="results" aria-live="polite"><p class="empty">Regola la ricetta e premi <b>Estrai lo shot</b>. Il grafico mostra pressione e portata secondo per secondo.</p></div>
+      </div>
+      <div class="twin">
+        <div class="card panel">
+          <div class="cardhead"><h3>Il bersaglio</h3><span class="legend">ogni punto è uno shot</span></div>
+          <canvas id="cChart" height="300" role="img" aria-label="Grafico resa di estrazione contro concentrazione, con la zona obiettivo"></canvas>
+          <p class="empty" style="font-size:.85rem">La concentrazione è la resa divisa per il rapporto: per questo ogni rapporto è una retta. Macinatura, temperatura e profilo ti spostano lungo la retta; il rapporto ti fa cambiare retta.</p>
+        </div>
+        <div class="card panel puckwrap">
+          <div class="cardhead" style="width:100%"><h3>Il panetto esausto</h3></div>
+          <canvas id="cPuck" width="220" height="220" style="width:220px;height:220px" role="img" aria-label="Il lato inferiore del panetto dopo l'estrazione"></canvas>
+          <p id="puckTxt">Dopo lo shot vedrai il fondo del panetto: le zone scure sono rimaste sottoestratte.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden>
+  <div class="qwrap"><div class="qcard panel" id="quiz"></div></div>
+</section>
+
+<section id="tab-case" role="tabpanel" aria-labelledby="t-case" hidden>
+  <div class="qwrap"><div class="qcard panel" id="cases"></div></div>
+</section>
+
+<footer>
+  <p>Modello didattico semplificato: i numeri seguono le tendenze misurate e descritte nel libro (legge di Darcy, effetto vulcano, filtri moderni, blind shaker, bloom e così via), non riproducono una macchina reale. I riferimenti ai capitoli rimandano a <i>The Physics of Espresso</i> di Jonathan Gagné.</p>
+</footer>
+</div>
+
+<script>
+// Modello didattico semplificato, tarato sulle relazioni del libro
+const ROAST = {
+  chiara: {eyMax: 25.5, kin: 0.80, resF: 0.95, acid: 0.75, bit: 0.12, crema: 42},
+  media:  {eyMax: 26.5, kin: 1.00, resF: 1.00, acid: 0.42, bit: 0.38, crema: 68},
+  scura:  {eyMax: 27.5, kin: 1.14, resF: 1.12, acid: 0.18, bit: 0.70, crema: 62},
+};
+function particle(g){ return 160 + 12*g; } // micron, mediana indicativa
+function rng(seed){ let s = seed>>>0 || 1; return () => { s ^= s<<13; s ^= s>>>17; s ^= s<<5; return ((s>>>0)/4294967296); }; }
+function gauss(r){ let u=0,v=0; while(!u) u=r(); while(!v) v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+
+function simulate(c, p, seed){
+  // c: caffè {roast, days, decaf, clumpy}; p: parametri
+  const R = ROAST[c.roast];
+  const r = rng(seed||1);
+  const trad = p.basket === 'tradizionale';
+  // rumore di dose e di preparazione
+  const doseSd = p.scale === '0.1' ? 0.05 : 0.4;
+  const prepSd = {nessuna: 2.6, colpetti: 2.2, wdt: 1.1, shaker: 0.9, distributore: 1.6}[p.prep];
+  const freshSd = c.days < 5 ? 1.8 : 1;
+  const dose = p.dose + gauss(r)*doseSd;
+  const d = particle(p.grind);
+  const fines = p.grinder === 'unimodale' ? 0.74 : 1.0;
+  const area = trad ? 1.0 : 1.2;
+  const fresh = c.days < 5 ? 1.25 : c.days < 10 ? 1.1 : c.days <= 35 ? 1.0 : 0.9;
+  const paper = p.paper ? (trad ? 0.6 : 0.85) : 1;
+  const screen = p.screen ? 1.05 : 1;
+  const prepR = {nessuna: 1, colpetti: 1, wdt: 1.03, shaker: 0.97, distributore: 1}[p.prep];
+  const tempR = 1 - 0.012*(p.temp - 93);
+  const decafR = c.decaf ? 1.15 : 1;
+  let res = (dose/18)/area * Math.pow(300/d, 2) * fines * R.resF * fresh * paper * screen * prepR * tempR * decafR;
+  res *= Math.exp(gauss(r)*prepSd*freshSd/60);
+  const creep = c.decaf ? 0.25 : (c.roast === 'scura' ? 0.08 : 0.02);
+  const Q0 = 1.45; // g/s a 9 bar con resistenza 1
+  const mass = dose * p.ratio;
+  let fill, pre = 0, main, peak = 9, flowMain, capped = false, preMass = 0;
+  switch(p.profile){
+    case 'piatto': fill = 4; flowMain = Q0/res; break;
+    case 'leva': fill = 5; flowMain = 0.82*Q0/res; break;
+    case 'preinfusione': fill = 3; pre = 10; preMass = Math.min(3, 1.2/res); flowMain = Q0/(res*0.88); break;
+    case 'bloom': fill = 5; pre = 30; flowMain = 0.65*Q0/(res*0.6); peak = 6; break;
+    case 'flusso': {
+      fill = 3; const target = 3.6; const need = 9*res*target/Q0; // bar
+      if(need > 9){ capped = true; flowMain = Q0/res; peak = 9; } else { flowMain = target; peak = Math.max(1.5, need); }
+      break; }
+  }
+  flowMain = flowMain / (1 + creep/2);
+  const tMain = Math.max(0, mass - preMass) / flowMain;
+  const time = fill + pre + tMain;
+  // estrazione
+  const S = 300/d;
+  const W = p.ratio;
+  const profK = {piatto: 1, leva: 1, preinfusione: 1.06, bloom: 1.2, flusso: 1.12}[p.profile];
+  const tempK = 1 + 0.03*(p.temp - 93);
+  const gK = p.grinder === 'unimodale' ? 1.12 : 1;
+  const freshK = c.days < 5 ? 0.95 : 1;
+  const contact = Math.pow(Math.max(tMain, 4)/25, 0.15);
+  const kin = 0.855*Math.pow(W, 0.7)*Math.pow(S, 0.9)*profK*tempK*R.kin*gK*freshK*contact;
+  let ey = R.eyMax*(1 - Math.exp(-kin));
+  // effetti misurati (cap. 6-7)
+  if(!trad) ey += 1.5;
+  if(p.paper) ey += trad ? 0.8 : 0.1;
+  if(p.screen) ey += trad ? 1.0 : 0.4;
+  const prepEY = c.clumpy
+    ? {nessuna: -1.2, colpetti: -1.0, wdt: 0.1, shaker: trad ? 0.6 : 0.4, distributore: -1.4}[p.prep]
+    : {nessuna: 0, colpetti: 0, wdt: 0.2, shaker: trad ? 0.6 : 0.4, distributore: -0.9}[p.prep];
+  ey += prepEY;
+  if(p.tamp === 'convessa') ey -= 2.6;
+  // effetto vulcano
+  const dpk = (trad && !p.paper) ? 290 : 225;
+  let volcano = 0;
+  if(d < dpk){ volcano = 16*Math.pow((dpk - d)/dpk, 1.15); ey -= volcano; }
+  if(capped) ey -= 2;
+  ey += gauss(r)*0.25;
+  ey = Math.max(8, Math.min(R.eyMax - 0.3, ey));
+  const tds = ey / p.ratio;
+  // uniformità
+  let uni = 86;
+  const edge = trad && !p.paper ? (p.screen ? 0.5 : 1) : 0;
+  uni -= edge*10;
+  if(p.screen) uni += 3;
+  uni += c.clumpy ? {nessuna: -15, colpetti: -12, wdt: 4, shaker: 5, distributore: -12}[p.prep]
+                  : {nessuna: -6, colpetti: -4, wdt: 4, shaker: 5, distributore: -3}[p.prep];
+  if(p.tamp === 'convessa') uni -= 10;
+  uni -= volcano*4;
+  if(c.days < 5) uni -= 8;
+  if(c.decaf) uni -= 6;
+  if(capped) uni -= 22;
+  if(p.profile === 'bloom' || p.profile === 'preinfusione') uni += 4;
+  uni = Math.max(5, Math.min(98, uni));
+  // crema
+  let crema = R.crema + (c.days < 10 ? 14 : c.days > 35 ? -28 : 0) - 9*(p.ratio - 2)
+    + {piatto: 8, leva: 5, preinfusione: 0, bloom: -15, flusso: -10}[p.profile]
+    + (p.grinder === 'unimodale' ? -10 : 0) + (c.decaf ? 5 : 0) + (p.dose > 19 ? 4 : 0);
+  crema = Math.max(3, Math.min(98, crema));
+  // gusto
+  const acid = R.acid + 0.13*Math.max(0, 19.5 - ey) - 0.03*(p.temp - 93) + (p.profile === 'flusso' ? 0.06 : 0);
+  const bitter = R.bit + 0.16*Math.max(0, ey - 21.5)*(trad ? 1 : 0.7)
+    + (p.profile === 'piatto' ? 0.15 : p.profile === 'leva' ? -0.05 : 0)
+    + 0.03*(p.temp - 93) + (uni < 60 ? 0.25 : 0) + (capped ? 0.15 : 0);
+  return {dose, d, res, time, fill, pre, tMain, preMass, mass, flowMain, peak, capped, creep, ey, tds, uni, crema, acid, bitter, edge, volcano};
+}
+
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- salvataggi (facoltativi) ---------- */
+const KEY = 'laboratorio-espresso-v1';
+let save = {stars: {}, quiz: null, cases: null};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} updateScore(); }
+function updateScore(){
+  const tot = LEVELS.filter(l => l.target).length * 3;
+  const got = Object.values(save.stars).reduce((a, b) => a + b, 0);
+  $('#sStars').textContent = `${got}/${tot}`;
+  $('#sQuiz').textContent = save.quiz == null ? '–' : `${save.quiz}/${QUIZ.length}`;
+  $('#sCases').textContent = save.cases == null ? '–' : `${save.cases}/${CASES.length}`;
+}
+
+/* ---------- livelli ---------- */
+const STYLE_TRAD = {name: 'Espresso tradizionale', ratio: 'circa 1:2', ey: [18.5, 21.5], tds: [8.5, 11], time: [25, 32]};
+const LEVELS = [
+  {id: 'classico', name: 'Il classico', tag: 'La macinatura',
+   coffee: {roast: 'media', days: 14, decaf: false, clumpy: false},
+   bag: 'Brasile naturale, tostatura media, tostato da 14 giorni.',
+   target: STYLE_TRAD,
+   lesson: 'La macinatura è la leva principale: più fine significa shot più lento e più estratto. Parti da qui e osserva come si sposta il punto sul bersaglio.'},
+  {id: 'ristretto', name: 'Ristretto scuro', tag: 'Il rapporto',
+   coffee: {roast: 'scura', days: 12, decaf: false, clumpy: false},
+   bag: 'Miscela a tostatura scura, tostata da 12 giorni.',
+   target: {name: 'Ristretto', ratio: 'circa 1:1–1:1,5', ey: [16, 19], tds: [12, 15], time: [20, 30]},
+   lesson: 'Il rapporto decide l’intensità. Accorciandolo sali sulle rette del bersaglio: più concentrato, meno estratto.'},
+  {id: 'kenya', name: 'Kenya chiaro', tag: 'Tostature chiare',
+   coffee: {roast: 'chiara', days: 21, decaf: false, clumpy: true},
+   bag: 'Kenya lavato, tostatura chiara, tostato da 21 giorni. Il macinato tende a fare grumi.',
+   target: {name: 'Espresso moderno', ratio: 'circa 1:2,5', ey: [21, 24], tds: [8, 9.6], time: [25, 65]},
+   lesson: 'Le tostature chiare estraggono a fatica. Servono macinatura fine, temperatura alta e un flusso uniforme: filtro moderno o carta sul fondo, WDT, magari un bloom.'},
+  {id: 'fresco', name: 'Troppo fresco', tag: 'Il riposo',
+   coffee: {roast: 'media', days: 2, decaf: false, clumpy: false},
+   bag: 'Colombia lavato, tostatura media, tostato appena 2 giorni fa.',
+   target: STYLE_TRAD,
+   lesson: 'Nei chicchi appena tostati c’è tanta CO₂: frena il flusso e rende ogni shot diverso dal precedente. Macina più grosso, oppure lascia riposare il caffè.'},
+  {id: 'decaf', name: 'Il decaffeinato', tag: 'Migrazione dei fini',
+   coffee: {roast: 'media', days: 16, decaf: true, clumpy: true},
+   bag: 'Decaffeinato, tostatura media, tostato da 16 giorni. Fragile e ricco di fini.',
+   target: {name: 'Espresso tradizionale', ratio: 'circa 1:2', ey: [18, 21], tds: [8.5, 11], time: [25, 33]},
+   lesson: 'Nei decaffeinati i fini migrano verso il fondo e la resistenza sale durante lo shot: guarda la portata che cala nel grafico.'},
+  {id: 'rao', name: 'Rao Allongé', tag: 'Rapporti lunghi',
+   coffee: {roast: 'chiara', days: 20, decaf: false, clumpy: false},
+   bag: 'Etiopia lavato, tostatura chiara, tostato da 20 giorni.',
+   target: {name: 'Rao Allongé', ratio: 'circa 1:5', ey: [21, 24.5], tds: [4.2, 5], time: [22, 38]},
+   lesson: 'Macinatura molto più grossa e portata alta e costante (4 mL/s): un allongé pulito, senza astringenza.'},
+  {id: 'turbo', name: 'Turbo shot', tag: 'Portate veloci',
+   coffee: {roast: 'chiara', days: 18, decaf: false, clumpy: false},
+   bag: 'Colombia lavato, tostatura chiara, tostato da 18 giorni.',
+   target: {name: 'Turbo shot', ratio: 'circa 1:2,5', ey: [18.5, 21.5], tds: [7.4, 8.8], time: [10, 20]},
+   lesson: 'Portata alta e macinatura grossa: uno shot rapido che esalta acidità e pulizia. Un macinacaffè unimodale aiuta.'},
+  {id: 'ripeti', name: 'Tre su tre', tag: 'Ripetibilità',
+   coffee: {roast: 'media', days: 14, decaf: false, clumpy: false},
+   bag: 'La stessa miscela del primo livello.',
+   target: STYLE_TRAD, repeat: true,
+   lesson: 'Tre shot di fila sul bersaglio, con tempi entro 2 secondi l’uno dall’altro. La ripetibilità si costruisce prima dell’estrazione: bilancia precisa e buona distribuzione.'},
+  {id: 'libero', name: 'Laboratorio libero', tag: 'Sperimenta',
+   coffee: {roast: 'media', days: 14, decaf: false, clumpy: false},
+   bag: 'Scegli tu il caffè e prova le combinazioni che vuoi.',
+   target: null,
+   lesson: 'Nessun obiettivo: cambia un parametro alla volta e guarda cosa succede.'},
+];
+const DEFAULTS = {grind: 18, dose: 18, ratio: 2, temp: 93, profile: 'piatto', basket: 'tradizionale', paper: false, screen: false, prep: 'nessuna', tamp: 'piatta', grinder: 'conico', scale: '1'};
+
+/* ---------- controlli ---------- */
+const CONTROLS = [
+  {legend: 'Macinatura e dose', items: [
+    {id: 'grinder', type: 'seg', label: 'Macinacaffè', opts: [['conico', 'Conico (bimodale)'], ['unimodale', 'Piatto unimodale']]},
+    {id: 'grind', type: 'range', label: 'Macinatura', min: 1, max: 30, step: 0.5, out: v => `${fmt(v, 1)} · circa ${Math.round(particle(v))} µm`, hint: ['più fine', 'più grossa']},
+    {id: 'dose', type: 'range', label: 'Dose', min: 14, max: 22, step: 0.5, out: v => `${fmt(v, 1)} g`},
+    {id: 'scale', type: 'seg', label: 'Bilancia', opts: [['1', 'Precisione 1 g'], ['0.1', 'Precisione 0,1 g']]},
+    {id: 'ratio', type: 'range', label: 'Rapporto', min: 1, max: 5, step: 0.1, out: v => `1:${fmt(v, 1)} · ${Math.round(v * state.p.dose)} g in tazza`, hint: ['più intenso', 'più lungo']},
+  ]},
+  {legend: 'Panetto', items: [
+    {id: 'basket', type: 'seg', label: 'Filtro', opts: [['tradizionale', 'Tradizionale'], ['moderno', 'Moderno']]},
+    {id: 'paper', type: 'toggle', label: 'Carta sul fondo'},
+    {id: 'screen', type: 'toggle', label: 'Puck screen sopra'},
+    {id: 'prep', type: 'seg', label: 'Distribuzione', opts: [['nessuna', 'Niente'], ['colpetti', 'Colpetti'], ['wdt', 'WDT'], ['shaker', 'Blind shaker'], ['distributore', 'Distributore']]},
+    {id: 'tamp', type: 'seg', label: 'Pressino', opts: [['piatta', 'Base piatta'], ['convessa', 'Base convessa']]},
+  ]},
+  {legend: 'Macchina', items: [
+    {id: 'profile', type: 'seg', label: 'Profilo', opts: [['piatto', '9 bar piatto'], ['leva', 'Leva'], ['preinfusione', 'Preinfusione'], ['bloom', 'Bloom'], ['flusso', 'Flusso 4 mL/s']]},
+    {id: 'temp', type: 'range', label: 'Temperatura', min: 86, max: 96, step: 1, out: v => `${v} °C`},
+  ]},
+];
+
+const state = {lvl: 0, p: {...DEFAULTS}, coffee: null, shots: [], seed: 1, busy: false, last: null};
+
+function buildControls(){
+  const f = $('#controls'); f.innerHTML = '';
+  for (const g of CONTROLS){
+    const fs = document.createElement('fieldset');
+    fs.innerHTML = `<legend>${g.legend}</legend>`;
+    for (const c of g.items){
+      const d = document.createElement('div'); d.className = 'ctl';
+      if (c.type === 'range'){
+        d.innerHTML = `<label class="lab" for="in-${c.id}"><span>${c.label}</span><output id="out-${c.id}"></output></label>
+          <input type="range" id="in-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}">
+          ${c.hint ? `<div class="hint"><span>${c.hint[0]}</span><span>${c.hint[1]}</span></div>` : ''}`;
+        const inp = d.querySelector('input');
+        inp.addEventListener('input', () => { state.p[c.id] = +inp.value; refreshOutputs(); });
+      } else if (c.type === 'seg'){
+        d.innerHTML = `<div class="lab"><span id="lb-${c.id}">${c.label}</span></div><div class="seg" role="radiogroup" aria-labelledby="lb-${c.id}">` +
+          c.opts.map(([v, t]) => `<input type="radio" name="${c.id}" id="r-${c.id}-${v}" value="${v}"><label for="r-${c.id}-${v}">${t}</label>`).join('') + '</div>';
+        d.querySelectorAll('input').forEach(i => i.addEventListener('change', () => { state.p[c.id] = i.value; }));
+      } else {
+        d.innerHTML = `<div class="seg"><input type="checkbox" id="in-${c.id}"><label for="in-${c.id}">${c.label}</label></div>`;
+        const i = d.querySelector('input'); i.addEventListener('change', () => { state.p[c.id] = i.checked; });
+      }
+      fs.appendChild(d);
+    }
+    f.appendChild(fs);
+  }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.id = 'go'; b.textContent = 'Estrai lo shot';
+  b.addEventListener('click', pull); f.appendChild(b);
+}
+function syncControls(){
+  for (const g of CONTROLS) for (const c of g.items){
+    const v = state.p[c.id];
+    if (c.type === 'range') $(`#in-${c.id}`).value = v;
+    else if (c.type === 'seg') { const r = $(`#r-${c.id}-${CSS.escape(String(v))}`); if (r) r.checked = true; }
+    else $(`#in-${c.id}`).checked = !!v;
+  }
+  refreshOutputs();
+}
+function refreshOutputs(){
+  for (const g of CONTROLS) for (const c of g.items) if (c.type === 'range') $(`#out-${c.id}`).textContent = c.out(state.p[c.id]);
+}
+
+/* ---------- livelli e brief ---------- */
+function buildLevels(){
+  const box = $('#levels'); box.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'lvl'; b.type = 'button';
+    const st = save.stars[L.id] || 0;
+    b.innerHTML = `<small>${i + 1}. ${L.tag}</small>${L.name}<span class="st" aria-label="${st} stelle su 3">${L.target ? '★'.repeat(st) + '<span style="color:var(--rule)">' + '★'.repeat(3 - st) + '</span>' : ''}</span>`;
+    b.setAttribute('aria-current', i === state.lvl ? 'true' : 'false');
+    b.addEventListener('click', () => selectLevel(i));
+    box.appendChild(b);
+  });
+}
+const ROAST_TXT = {chiara: 'chiara', media: 'media', scura: 'scura'};
+function buildBrief(){
+  const L = LEVELS[state.lvl], c = state.coffee, t = L.target;
+  const days = c.days === 1 ? '1 giorno' : `${c.days} giorni`;
+  let html = `<div><h2>${L.name}</h2><p class="bag">${L.bag}${c.days !== L.coffee.days ? ` Ora è a ${days} dalla tostatura.` : ''}</p></div>
+    <div class="side"><button type="button" class="btn2" id="rest">Fai riposare il caffè (+7 giorni)</button><button type="button" class="btn2" id="reset">Ricetta iniziale</button></div>`;
+  if (t) html += `<div class="goal" aria-label="Obiettivo"><b style="font-size:.92rem">Obiettivo</b><span>${t.name}, ${t.ratio}</span><span>Resa ${fmt(t.ey[0])}–${fmt(t.ey[1])} %</span><span>TDS ${fmt(t.tds[0])}–${fmt(t.tds[1])} %</span><span>Tempo ${t.time[0]}–${t.time[1]} s</span><span>Uniformità almeno 75</span></div>`;
+  else html += `<div class="free">
+      <label>Tostatura <select id="fRoast"><option value="chiara">chiara</option><option value="media">media</option><option value="scura">scura</option></select></label>
+      <label>Giorni dalla tostatura <input id="fDays" type="number" min="1" max="120" style="width:5em"></label>
+      <label><input type="checkbox" id="fDecaf"> decaffeinato</label>
+      <label><input type="checkbox" id="fClump"> macinato a grumi</label></div>`;
+  html += `<p class="lesson">${L.lesson}</p>`;
+  const b = $('#brief'); b.innerHTML = html;
+  $('#rest').addEventListener('click', () => { state.coffee.days = Math.min(120, state.coffee.days + 7); buildBrief(); });
+  $('#reset').addEventListener('click', () => { state.p = {...DEFAULTS}; state.coffee = {...L.coffee}; syncControls(); buildBrief(); });
+  if (!t){
+    $('#fRoast').value = c.roast; $('#fDays').value = c.days; $('#fDecaf').checked = c.decaf; $('#fClump').checked = c.clumpy;
+    $('#fRoast').onchange = e => c.roast = e.target.value;
+    $('#fDays').onchange = e => c.days = Math.max(1, Math.min(120, +e.target.value || 1));
+    $('#fDecaf').onchange = e => c.decaf = e.target.checked;
+    $('#fClump').onchange = e => c.clumpy = e.target.checked;
+  }
+}
+function selectLevel(i){
+  if (state.busy) return;
+  state.lvl = i; state.coffee = {...LEVELS[i].coffee}; state.p = {...DEFAULTS}; state.shots = []; state.last = null; state.rep = []; state.lastSer = null;
+  buildLevels(); buildBrief(); syncControls();
+  $('#results').innerHTML = '<p class="empty">Regola la ricetta e premi <b>Estrai lo shot</b>. Il grafico mostra pressione e portata secondo per secondo.</p>';
+  $('#puckTxt').textContent = 'Dopo lo shot vedrai il fondo del panetto: le zone scure sono rimaste sottoestratte.';
+  ['#lvT', '#lvW', '#lvP'].forEach(s => $(s).textContent = '0,0');
+  drawShot(null, 0); drawChart(); drawPuck(null);
+}
+
+/* ---------- serie temporale dello shot ---------- */
+function series(s, p){
+  const T = s.time, dt = 0.1, out = [];
+  const ramp = (x, w) => Math.max(0, Math.min(1, x / w));
+  const mainStart = s.fill + s.pre;
+  for (let t = 0; t <= T + 1e-9; t += dt){
+    const fr = Math.max(0, Math.min(1, (t - mainStart) / Math.max(1, s.tMain)));
+    const cr = 1 - s.creep * fr;
+    let P = 0, F = 0;
+    switch (p.profile){
+      case 'piatto': P = t < s.fill ? 9 * t / s.fill : 9; F = s.flowMain * ramp(t - (s.fill - 1), 2.5) * cr; break;
+      case 'leva': P = t < s.fill ? 9 * t / s.fill : 9 - 5 * fr; F = s.flowMain * ramp(t - (s.fill - 1), 2.5) * (1 - 0.15 * fr + 0.08) * cr; break;
+      case 'preinfusione':
+        if (t < s.fill) P = 3 * t / s.fill; else if (t < mainStart) P = 3; else P = Math.min(9, 3 + 6 * (t - mainStart) / 2);
+        F = t < s.fill + 2 ? 0 : t < mainStart ? s.preMass / Math.max(1, s.pre - 2) : s.flowMain * ramp(t - mainStart, 2.5) * cr;
+        break;
+      case 'bloom':
+        if (t < s.fill) { P = 2.5 * t / s.fill; F = 0; }
+        else if (t < mainStart) { P = 2.5 - 2.1 * (t - s.fill) / s.pre; F = 0; }
+        else { P = Math.min(s.peak, 0.4 + (s.peak - 0.4) * (t - mainStart) / 3) * (1 - 0.45 * fr); F = s.flowMain * ramp(t - mainStart - 1, 3) * cr; }
+        break;
+      case 'flusso':
+        if (s.capped) { P = t < s.fill ? 9 * t / s.fill : 9; F = s.flowMain * ramp(t - (s.fill - 1), 2) * cr; }
+        else { P = t < s.fill ? s.peak * t / s.fill : s.peak * (1 - 0.35 * fr); F = s.flowMain * ramp(t - (s.fill - 0.5), 1.5); }
+        break;
+    }
+    out.push({t, P, F});
+  }
+  let W = 0; for (const o of out){ W += o.F * dt; o.W = W; }
+  const k = W > 0 ? s.mass / W : 1;
+  for (const o of out){ o.F *= k; o.W *= k; }
+  return out;
+}
+
+/* ---------- disegno ---------- */
+function setupCanvas(cv){
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute('height');
+  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return {g, w, h};
+}
+function drawShot(ser, upto){
+  const cv = $('#cShot'); const {g, w, h} = setupCanvas(cv);
+  const L = 34, R = w - 34, Tp = 10, B = h - 26;
+  const tMax = ser ? Math.max(40, Math.ceil(ser[ser.length - 1].t / 10) * 10) : 40;
+  const wMax = ser ? Math.max(40, Math.ceil(ser[ser.length - 1].W / 10) * 10) : 40;
+  const X = t => L + t / tMax * (R - L), Y = v => B - v / 10 * (B - Tp), YW = v => B - v / wMax * (B - Tp);
+  g.font = `12px ${css('--font')}`; g.lineWidth = 1;
+  g.strokeStyle = css('--grid'); g.fillStyle = css('--ink2');
+  for (let v = 0; v <= 10; v += 2){ g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(R, Y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(v, L - 6, Y(v) + 4); }
+  g.textAlign = 'center';
+  for (let t = 0; t <= tMax; t += 10) g.fillText(t + ' s', X(t), h - 8);
+  g.textAlign = 'left'; g.fillText(`${wMax} g`, R + 4, Tp + 8);
+  if (!ser) return;
+  const pts = ser.filter(o => o.t <= upto + 1e-9);
+  if (pts.length < 2) return;
+  // peso
+  g.beginPath(); g.moveTo(X(0), B); pts.forEach(o => g.lineTo(X(o.t), YW(o.W))); g.lineTo(X(pts[pts.length - 1].t), B); g.closePath();
+  g.fillStyle = css('--espresso'); g.globalAlpha = .18; g.fill(); g.globalAlpha = 1;
+  const line = (key, col, wdt) => { g.beginPath(); pts.forEach((o, i) => i ? g.lineTo(X(o.t), Y(o[key])) : g.moveTo(X(o.t), Y(o[key]))); g.strokeStyle = col; g.lineWidth = wdt; g.stroke(); };
+  line('P', css('--press'), 2.2); line('F', css('--crema'), 2.2);
+}
+function drawChart(){
+  const cv = $('#cChart'); const {g, w, h} = setupCanvas(cv);
+  const L = 40, R = w - 12, Tp = 12, B = h - 38;
+  const x0 = 12, x1 = 27, y0 = 2, y1 = 17;
+  const X = v => L + (v - x0) / (x1 - x0) * (R - L), Y = v => B - (v - y0) / (y1 - y0) * (B - Tp);
+  g.font = `12px ${css('--font')}`;
+  g.strokeStyle = css('--grid'); g.fillStyle = css('--ink2'); g.lineWidth = 1;
+  for (let v = 12; v <= 27; v += 3){ g.beginPath(); g.moveTo(X(v), Tp); g.lineTo(X(v), B); g.stroke(); g.textAlign = 'center'; g.fillText(v, X(v), B + 15); }
+  for (let v = 2; v <= 17; v += 3){ g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(R, Y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(v, L - 6, Y(v) + 4); }
+  g.textAlign = 'center'; g.fillText('Resa di estrazione (%)', (L + R) / 2, h - 6);
+  g.save(); g.translate(12, (Tp + B) / 2); g.rotate(-Math.PI / 2); g.fillText('Concentrazione TDS (%)', 0, 0); g.restore();
+  const t = LEVELS[state.lvl].target;
+  if (t){
+    g.fillStyle = css('--target'); g.globalAlpha = .18; g.fillRect(X(t.ey[0]), Y(t.tds[1]), X(t.ey[1]) - X(t.ey[0]), Y(t.tds[0]) - Y(t.tds[1]));
+    g.globalAlpha = 1; g.strokeStyle = css('--target'); g.lineWidth = 1.5; g.strokeRect(X(t.ey[0]), Y(t.tds[1]), X(t.ey[1]) - X(t.ey[0]), Y(t.tds[0]) - Y(t.tds[1]));
+  }
+  // rette del rapporto
+  g.save(); g.beginPath(); g.rect(L, Tp, R - L, B - Tp); g.clip();
+  for (const r of [1, 1.5, 2, 2.5, 3, 4, 5]){
+    const cur = Math.abs(r - state.p.ratio) < 0.05;
+    g.beginPath(); g.moveTo(X(x0), Y(x0 / r)); g.lineTo(X(x1), Y(x1 / r));
+    g.setLineDash(cur ? [] : [4, 4]); g.strokeStyle = cur ? css('--espresso') : css('--rule'); g.lineWidth = cur ? 1.5 : 1; g.stroke();
+    g.setLineDash([]);
+  }
+  g.restore();
+  g.fillStyle = css('--ink2'); g.textAlign = 'left'; g.font = `11px ${css('--font')}`;
+  for (const r of [1, 1.5, 2, 2.5, 3, 4, 5]){
+    let ex = x1, ey = x1 / r; if (ey > y1) { ex = y1 * r; ey = y1; }
+    const lx = Math.min(X(ex) - 26, R - 26), ly = Math.max(Tp + 10, Y(ey) + (ey >= y1 ? 12 : -4));
+    g.fillText('1:' + String(r).replace('.', ','), lx, ly);
+  }
+  state.shots.forEach((s, i) => {
+    const last = i === state.shots.length - 1;
+    const px = X(Math.max(x0, Math.min(x1, s.ey))), py = Y(Math.max(y0, Math.min(y1, s.tds)));
+    g.beginPath(); g.arc(px, py, last ? 7 : 4.5, 0, Math.PI * 2);
+    g.fillStyle = last ? css('--crema') : css('--ink2'); g.globalAlpha = last ? 1 : .45; g.fill(); g.globalAlpha = 1;
+    if (last){ g.lineWidth = 2; g.strokeStyle = css('--espresso'); g.stroke(); }
+  });
+}
+function drawPuck(s){
+  const cv = $('#cPuck'); const dpr = window.devicePixelRatio || 1;
+  cv.width = 220 * dpr; cv.height = 220 * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = 110, cy = 110, rad = 96;
+  g.beginPath(); g.arc(cx, cy, rad + 6, 0, Math.PI * 2); g.fillStyle = '#B9BEB8'; g.fill();
+  if (!s){ g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fillStyle = '#D8D2C8'; g.fill(); return; }
+  // colore base: più estratto = più chiaro
+  const light = Math.max(0, Math.min(1, (s.ey - 14) / 10));
+  const base = `rgb(${Math.round(92 + 40 * light)},${Math.round(62 + 30 * light)},${Math.round(44 + 22 * light)})`;
+  g.save(); g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.clip();
+  g.fillStyle = base; g.fillRect(0, 0, 220, 220);
+  const r = mulberry(state.seed * 7 + 3);
+  // grana
+  for (let i = 0; i < 900; i++){ g.fillStyle = r() < .5 ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.05)'; g.fillRect(cx - rad + r() * 2 * rad, cy - rad + r() * 2 * rad, 2, 2); }
+  // bordo sottoestratto
+  const edge = s.edge + (state.p.tamp === 'convessa' ? 1 : 0);
+  if (edge > 0){
+    const gr = g.createRadialGradient(cx, cy, rad * (0.86 - 0.08 * edge), cx, cy, rad);
+    gr.addColorStop(0, 'rgba(30,15,8,0)'); gr.addColorStop(1, `rgba(30,15,8,${0.35 + 0.2 * Math.min(edge, 1.5)})`);
+    g.fillStyle = gr; g.fillRect(0, 0, 220, 220);
+  }
+  // macchie per flusso irregolare
+  const spots = Math.max(0, Math.round((82 - s.uni) / 3.5));
+  for (let i = 0; i < spots; i++){
+    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad * 0.85, sr = 5 + r() * 9;
+    const gr = g.createRadialGradient(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 0, cx + Math.cos(a) * d, cy + Math.sin(a) * d, sr);
+    gr.addColorStop(0, 'rgba(25,12,6,.55)'); gr.addColorStop(1, 'rgba(25,12,6,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 220, 220);
+  }
+  // fori del filtro
+  g.fillStyle = 'rgba(255,255,255,.07)';
+  const lim = state.p.basket === 'moderno' ? rad - 3 : rad - 12;
+  for (let y = cy - rad; y < cy + rad; y += 9) for (let x = cx - rad; x < cx + rad; x += 9){
+    if ((x - cx) ** 2 + (y - cy) ** 2 < lim * lim){ g.beginPath(); g.arc(x, y, 1, 0, Math.PI * 2); g.fill(); }
+  }
+  g.restore();
+}
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- valutazione ---------- */
+function stars(t, s){
+  if (!t) return null;
+  const inE = s.ey >= t.ey[0] && s.ey <= t.ey[1], inT = s.tds >= t.tds[0] && s.tds <= t.tds[1], inTime = s.time >= t.time[0] && s.time <= t.time[1];
+  if (inE && inT && inTime && s.uni >= 75) return 3;
+  if (inE && inT) return 2;
+  if (s.ey >= t.ey[0] - 1.5 && s.ey <= t.ey[1] + 1.5 && s.tds >= t.tds[0] - 1.5 && s.tds <= t.tds[1] + 1.5) return 1;
+  return 0;
+}
+function taste(s, c, t){
+  const lo = t ? t.ey[0] : 18.5, hi = t ? t.ey[1] : 21.5;
+  const roastNote = {chiara: 'acidità vivace, note floreali e fruttate', media: 'dolce, note di caramello e frutta secca', scura: 'cioccolato fondente, corpo pieno'}[c.roast];
+  const body = s.tds > 11 ? 'corpo denso' : s.tds > 7 ? 'corpo medio' : 'corpo leggero';
+  if (s.uni < 60) return ['Irregolare', `Acido e amaro insieme, con un finale astringente: parte dell’acqua è passata da canali preferenziali. ${body[0].toUpperCase() + body.slice(1)}.`];
+  if (s.ey < lo - 0.01) return ['Sottoestratto', `Aspro e sapido, finale corto: mancano gli zuccheri e i composti più lenti a uscire. ${body[0].toUpperCase() + body.slice(1)}.`];
+  if (s.ey > hi + 0.01) return ['Sovraestratto', `Amaro e secco, con astringenza nel retrogusto. ${body[0].toUpperCase() + body.slice(1)}.`];
+  let tail = state.p.profile === 'piatto' && s.ey > (lo + hi) / 2 ? ' Il profilo piatto a 9 bar lascia un retrogusto un po’ amaro: prova la leva.' : '';
+  if (t && s.tds > t.tds[1]) return ['Equilibrato ma troppo intenso', `${roastNote}, ${body}. Per lo stile scelto è troppo concentrato.${tail}`];
+  if (t && s.tds < t.tds[0]) return ['Equilibrato ma acquoso', `${roastNote}, ${body}. Per lo stile scelto è troppo diluito.${tail}`];
+  return ['Equilibrato', `${roastNote[0].toUpperCase() + roastNote.slice(1)}, ${body}.${tail}`];
+}
+function tips(s, c, t, p){
+  const out = [];
+  if (s.capped) out.push(['La pompa non riesce a tenere 4 mL/s: il panetto è troppo resistente e la pressione resta al massimo. Macina molto più grosso.', 'cap. 9']);
+  if (t && !s.capped){
+    if (s.ey < t.ey[0]) out.push(['Resa bassa: macina più fine, alza la temperatura o allunga il contatto con una preinfusione o un bloom. Con le tostature chiare aiutano anche filtro moderno e carta sul fondo.', 'cap. 8']);
+    else if (s.ey > t.ey[1]) out.push(['Resa troppo alta: macina più grosso, abbassa la temperatura o accorcia il rapporto.', 'cap. 8']);
+    if (s.ey >= t.ey[0] - 1 && s.ey <= t.ey[1] + 1){
+      if (s.tds > t.tds[1]) out.push(['Troppo concentrato per questo stile: allunga il rapporto per scendere di retta sul bersaglio.', 'cap. 9']);
+      else if (s.tds < t.tds[0]) out.push(['Troppo diluito per questo stile: accorcia il rapporto per salire di retta sul bersaglio.', 'cap. 9']);
+    }
+    if (s.time < t.time[0]) out.push([`Shot troppo veloce (${fmt(s.time)} s): macina più fine, oppure aumenta la dose (1 g in più vale circa 4 s).`, 'cap. 8']);
+    else if (s.time > t.time[1]) out.push([`Shot troppo lento (${fmt(s.time)} s): macina più grosso, oppure riduci un po’ la dose.`, 'cap. 8']);
+  }
+  if (s.uni < 75){
+    const causes = [];
+    if (s.volcano > 0.8) causes.push([s.volcano * 4, 'Effetto vulcano: con questo filtro la macinatura è troppo fine e il flusso diventa irregolare. Macina un po’ più grosso, oppure usa un filtro moderno o la carta sul fondo, che spostano il picco verso macinature più fini.', 'cap. 6']);
+    if (s.edge > 0) causes.push([s.edge * 10, 'Bordo sottoestratto: nei filtri tradizionali i fori non arrivano alle pareti. Prova il filtro moderno o la carta sul fondo.', 'cap. 6']);
+    if (['nessuna', 'colpetti', 'distributore'].includes(p.prep)) causes.push([c.clumpy ? 15 : 6, c.clumpy ? 'Il macinato fa grumi: rompili con il WDT o con un blind shaker.' : 'Distribuzione debole: WDT o blind shaker rendono il letto più uniforme.', 'cap. 7']);
+    if (p.tamp === 'convessa') causes.push([10, 'La base convessa lascia il panetto più spesso al bordo: in media –2,6 % di resa. Torna alla base piatta.', 'cap. 7']);
+    if (c.days < 5) causes.push([8, 'Caffè troppo fresco: la CO₂ crea sacche di gas nel panetto. Lascialo riposare almeno una settimana.', 'cap. 10']);
+    if (c.decaf) causes.push([6, 'Decaffeinato: i fini migrano verso il fondo durante lo shot. Macina un po’ più grosso e distribuisci bene.', 'cap. 8']);
+    causes.sort((a, b) => b[0] - a[0]);
+    causes.slice(0, 2).forEach(x => out.push([x[1], x[2]]));
+  }
+  if (!out.length && t) out.push(['Shot sul bersaglio. Prova a cambiare un solo parametro e prevedi dove finirà il punto prima di estrarre.', '']);
+  return out.slice(0, 3);
+}
+
+/* ---------- estrazione ---------- */
+function pull(){
+  if (state.busy) return;
+  const L = LEVELS[state.lvl], c = state.coffee, p = {...state.p};
+  state.seed = (state.seed * 1103515245 + 12345 + Date.now()) % 2147483647 || 7;
+  const s = simulate(c, p, state.seed);
+  const ser = series(s, p); state.lastSer = ser;
+  if (window.innerWidth < 860) $('#cShot').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'center'});
+  state.busy = true; $('#go').disabled = true; $('#go').textContent = 'Estrazione in corso';
+  const dur = reduceMotion ? 0 : Math.max(2200, Math.min(5200, s.time * 80));
+  const T = ser[ser.length - 1].t, start = performance.now();
+  const step = now => {
+    const k = dur ? Math.min(1, (now - start) / dur) : 1, tt = k * T;
+    drawShot(ser, tt);
+    const o = ser[Math.min(ser.length - 1, Math.round(tt / 0.1))];
+    $('#lvT').textContent = fmt(o.t); $('#lvW').textContent = fmt(o.W); $('#lvP').textContent = fmt(o.P);
+    if (k < 1) requestAnimationFrame(step); else finish(s, c, p, L);
+  };
+  requestAnimationFrame(step);
+}
+function finish(s, c, p, L){
+  state.busy = false; $('#go').disabled = false; $('#go').textContent = 'Estrai lo shot';
+  state.shots.push({ey: s.ey, tds: s.tds, time: s.time}); if (state.shots.length > 12) state.shots.shift();
+  const t = L.target, st = stars(t, s);
+  let earned = st;
+  let streakHtml = '';
+  if (L.repeat){
+    state.rep = state.rep || [];
+    if (st >= 2){
+      state.rep.push(s.time); if (state.rep.length > 3) state.rep.shift();
+      if (Math.max(...state.rep) - Math.min(...state.rep) > 2) state.rep = [s.time];
+    } else state.rep = [];
+    const spread = state.rep.length ? Math.max(...state.rep) - Math.min(...state.rep) : 0;
+    const okRep = state.rep.length === 3 && spread <= 2;
+    earned = okRep ? 3 : Math.min(st, 2);
+    streakHtml = `<p class="streak">Serie sul bersaglio: <b>${state.rep.length}/3</b>${state.rep.length > 1 ? `, scarto tra i tempi ${fmt(spread)} s` : ''}.${okRep ? ' Ripetibilità ottenuta.' : st < 2 ? ' Lo shot è uscito dal bersaglio: la serie riparte.' : ''}</p>`;
+  }
+  if (t && earned > (save.stars[L.id] || 0)){ save.stars[L.id] = earned; persist(); buildLevels(); }
+  const [word, desc] = taste(s, c, t);
+  const cls = (v, r) => t ? (v >= r[0] && v <= r[1] ? 'ok' : 'no') : '';
+  const tl = tips(s, c, t, p);
+  $('#results').innerHTML = `
+    <div class="readouts">
+      <div class="ro ${cls(s.time, t ? t.time : [0, 0])}"><span>Tempo</span><b>${fmt(s.time)} s</b></div>
+      <div class="ro ${cls(s.ey, t ? t.ey : [0, 0])}"><span>Resa</span><b>${fmt(s.ey)} %</b></div>
+      <div class="ro ${cls(s.tds, t ? t.tds : [0, 0])}"><span>TDS</span><b>${fmt(s.tds)} %</b></div>
+      <div class="ro ${t ? (s.uni >= 75 ? 'ok' : 'no') : ''}"><span>Uniformità</span><b>${Math.round(s.uni)}</b></div>
+      <div class="ro"><span>Crema</span><b>${Math.round(s.crema)}</b></div>
+    </div>
+    <div class="verdict">
+      <p class="taste">${word}</p>
+      ${t ? `<div class="stars" aria-label="${earned} stelle su 3">${'★'.repeat(earned)}<span class="off">${'★'.repeat(3 - earned)}</span></div>` : '<div></div>'}
+      <p>${desc} Picco di pressione ${fmt(s.peak)} bar${s.creep > 0.1 ? ', resistenza in aumento durante lo shot (migrazione dei fini)' : ''}.</p>
+      ${streakHtml ? `<div style="grid-column:1/-1">${streakHtml}</div>` : ''}
+      <ul class="tips">${tl.map(([x, cap]) => `<li>${x} ${cap ? `<em>${cap}</em>` : ''}</li>`).join('')}</ul>
+    </div>`;
+  drawChart(); drawPuck(s);
+  const pt = [];
+  if (s.edge + (p.tamp === 'convessa' ? 1 : 0) > 0) pt.push('il bordo scuro indica un bordo sottoestratto');
+  if (s.uni < 70) pt.push('le macchie scure sono zone dove è passata poca acqua');
+  $('#puckTxt').textContent = pt.length ? `Sul fondo del panetto ${pt.join('; ')}.` : 'Fondo del panetto uniforme: l’acqua è passata in modo regolare.';
+}
+
+/* ---------- quiz ---------- */
+const QUIZ = [
+  {q: 'Che cos’è la resa di estrazione?', a: ['La percentuale della dose di caffè che finisce disciolta in tazza', 'La percentuale di acqua che resta nel panetto', 'Il rapporto tra peso della bevanda e dose', 'La concentrazione dei solidi disciolti in tazza'], e: 'La resa misura quanta parte della dose secca è passata in tazza come solubili. La concentrazione (TDS) è un’altra cosa: dipende anche da quanta acqua usi.', cap: 'cap. 2'},
+  {q: 'Secondo la legge di Darcy, se raddoppi lo spessore del panetto a parità di macinatura e pressione, la portata…', a: ['circa si dimezza', 'circa raddoppia', 'non cambia', 'si riduce a un quarto'], e: 'La portata è proporzionale alla pressione e alla permeabilità, e inversamente proporzionale allo spessore del letto.', cap: 'cap. 4'},
+  {q: 'Perché i filtri moderni danno in media rese più alte di quelli tradizionali?', a: ['I fori arrivano fino alle pareti, quindi non c’è l’anello cieco', 'Hanno fori più grandi che lasciano passare più fini', 'Trattengono più calore', 'Comprimono di più il panetto'], e: 'Nei filtri tradizionali il bordo del panetto resta sottoestratto. Nei test di Hedrick i filtri moderni hanno dato in media +2,1 % di resa.', cap: 'cap. 6'},
+  {q: 'Che cos’è l’effetto vulcano?', a: ['Macinando sempre più fine la resa sale e poi scende', 'La crema che trabocca dalla tazza', 'Il picco di pressione all’inizio dello shot', 'La CO₂ che esce dal caffè appena macinato'], e: 'Oltre un certo punto, con i filtri tradizionali, macinare più fine peggiora la sottoestrazione del bordo e la resa cala. Filtro moderno e carta sul fondo spostano il picco più in là.', cap: 'cap. 6'},
+  {q: 'Il tuo espresso è aspro, sapido e corto. Cosa provi per primo?', a: ['Macinare più fine o allungare il rapporto', 'Macinare più grosso', 'Abbassare la temperatura', 'Accorciare il rapporto'], e: 'Sono i segni della sottoestrazione: gli acidi escono per primi, zuccheri e composti più lenti non hanno avuto tempo.', cap: 'cap. 8'},
+  {q: 'Qual è l’effetto tipico di una fase di bloom?', a: ['Serve macinare più fine e si ottengono più resa e pulizia, con meno crema', 'Serve macinare più grosso e aumenta la crema', 'Riduce il tempo totale dello shot', 'Non ha effetti misurabili'], e: 'Il bloom lascia saturare il panetto e degassare le particelle. La resistenza iniziale cala, quindi si macina più fine.', cap: 'cap. 9'},
+  {q: 'Quanto ha aumentato la resa media il blind shaker nei dati riportati nel libro?', a: ['Tra lo 0,7 e l’1,6 %', 'Circa il 10 %', 'Nulla', 'L’ha ridotta del 2 %'], e: 'Omogeneizza la distribuzione delle particelle e tende a centrare il caffè, utile con i filtri tradizionali.', cap: 'cap. 7'},
+  {q: 'Che effetto ha un pressino a base convessa?', a: ['Riduce la resa media di circa il 2,6 %', 'Aumenta la resa perché bagna prima il bordo', 'Rende lo shot più ripetibile', 'Nessun effetto'], e: 'Il panetto resta più spesso al bordo: lì passa meno acqua per tutto lo shot e il bordo resta sottoestratto.', cap: 'cap. 7'},
+  {q: 'Oltre quale forza la pressatura cambia poco la composizione e il tempo dello shot?', a: ['Circa 6 kg', 'Circa 0,5 kg', 'Circa 20 kg', 'Più si preme, meglio è sempre'], e: 'Secondo Smrke, oltre i 6 kg (13 libbre) l’effetto è minimo. Conta di più pressare in piano.', cap: 'cap. 7'},
+  {q: 'Quale acqua è sicura per la macchina?', a: ['pH 5–9, alcalinità oltre 40 ppm come CaCO₃, cloruri sotto 20 mg/L', 'Acqua distillata pura, sempre', 'Acqua molto dura, perché il calcare protegge', 'Qualsiasi acqua, basta decalcificare'], e: 'L’acqua distillata a contatto con l’aria diventa acida (pH circa 5,2) e può corrodere; quella troppo dura forma calcare.', cap: 'cap. 6'},
+  {q: 'Perché un caffè tostato da 2 giorni è difficile da mettere a punto?', a: ['Contiene molta CO₂ che frena il flusso e rende gli shot imprevedibili', 'Non ha ancora sviluppato i solubili', 'È troppo umido', 'Ha troppi oli in superficie'], e: 'Smrke ha trovato che i chicchi molto freschi sono più sensibili alla macinatura. Di solito il caffè dà il meglio intorno al decimo giorno.', cap: 'cap. 8 e 10'},
+  {q: 'Di quanto allunga la durata del caffè un congelatore domestico a –18 °C?', a: ['Circa 16 volte', 'Circa 2 volte', 'Non la allunga', 'Circa 100 volte'], e: 'Le reazioni chimiche rallentano con la temperatura (equazione di Arrhenius). Conviene dividere in dosi e scongelare a busta chiusa.', cap: 'cap. 10'},
+  {q: 'Rispetto a uno bimodale, un macinacaffè unimodale tende a dare…', a: ['più pulizia e resa, meno corpo e crema', 'più corpo e più crema', 'shot più lenti a parità di tutto', 'più amaro'], e: 'Meno fini e distribuzione più stretta: estrazione più efficiente e sapori più separati.', cap: 'cap. 5 e 8'},
+  {q: 'Qual è il segno tipico della migrazione dei fini?', a: ['La resistenza del panetto aumenta durante lo shot', 'La pressione scende subito a zero', 'La crema aumenta', 'Lo shot accelera alla fine'], e: 'I fini scendono verso il fondo e intasano: con un profilo a flusso controllato la pressione sale invece di scendere. Succede spesso con decaffeinati e tostature scure.', cap: 'cap. 4 e 8'},
+  {q: 'Di quanto si allunga in media uno shot tradizionale con 1 g di caffè in più?', a: ['Circa 4 secondi', 'Circa 1 secondo', 'Circa 15 secondi', 'Non cambia'], e: 'Più dose significa panetto più spesso. Per tenere lo scarto entro 1 s serve una bilancia precisa a 0,25 g o meglio.', cap: 'cap. 8'},
+  {q: 'Come si prepara un Rao Allongé?', a: ['Macinatura grossa, 4 mL/s costanti, circa 1:5 in 30 secondi', 'Macinatura finissima, 1:1 in 40 secondi', 'Bloom di 60 secondi e poi 9 bar', 'Pressione bassa e 1:15'], e: 'Introdotto da Scott Rao nel 2008: più pulito e meno astringente di un allongé tradizionale allo stesso rapporto.', cap: 'cap. 9'},
+  {q: 'Di cosa è fatta la crema?', a: ['CO₂ emulsionata con oli e fini', 'Solo aria montata dalla pompa', 'Zuccheri caramellati', 'Acqua e proteine'], e: 'Per questo la crema cala con l’invecchiamento del caffè, che perde CO₂, ed è più abbondante nei rapporti corti.', cap: 'cap. 4 e 10'},
+  {q: 'Di quanto è di solito più bassa la temperatura alla doccetta rispetto alla caldaia?', a: ['5–10 °C', 'Uguale', '20–30 °C', '1 °C'], e: 'Per questo la temperatura della caldaia non dice con precisione quella dell’acqua nel filtro; serve uno Scace per misurarla.', cap: 'cap. 8'},
+];
+
+/* ---------- casi ---------- */
+const CASES = [
+  {s: 'Batti il panetto esausto: il bordo è molto più scuro del centro. Usi un filtro tradizionale.', a: ['Filtro moderno o carta sul fondo', 'Macinare molto più fine', 'Pressare più forte'], e: 'Il bordo scuro è sottoestratto: nei filtri tradizionali i fori non arrivano alle pareti e lì passa meno acqua.', cap: 'cap. 6 e 7'},
+  {s: 'Sotto il panetto vedi macchie scure sparse a caso. Usi un macinacaffè unimodale, macinatura fine e la macchina riempie lentamente uno spazio di testa ampio.', a: ['Ridurre lo spazio di testa o riempirlo più in fretta', 'Passare a una tostatura più scura', 'Pressare con una base convessa'], e: 'È probabilmente digitazione viscosa: acqua poco viscosa che spinge un liquido denso. Uno spazio di testa ampio che si riempie piano la favorisce.', cap: 'cap. 4 e 7'},
+  {s: 'Con un decaffeinato, a flusso controllato, la pressione sale durante lo shot invece di scendere.', a: ['Macinare più grosso: è migrazione dei fini', 'Aumentare la temperatura', 'Allungare la preinfusione'], e: 'I fini scendono e intasano il fondo. I decaffeinati sono più fragili e ne producono di più.', cap: 'cap. 8'},
+  {s: 'Lo shot dura 18 secondi, è aspro e acquoso.', a: ['Macinare più fine', 'Macinare più grosso', 'Ridurre la dose'], e: 'Shot veloce e sottoestratto: più fine aumenta la resistenza e il tempo di contatto.', cap: 'cap. 8'},
+  {s: 'Con il profilo piatto a 9 bar l’espresso ha un finale amaro e astringente, anche se tempo e resa sono giusti.', a: ['Usare un profilo con pressione discendente (leva)', 'Aumentare la pressione', 'Accorciare la preinfusione'], e: 'Le pressioni che scendono durante lo shot danno molto meno amaro nel retrogusto rispetto ai 9 bar piatti.', cap: 'cap. 8 e 9'},
+  {s: 'Stesso caffè, stessa macinatura: uno shot dura 25 secondi, il successivo 33.', a: ['Pesare la dose a 0,1 g e distribuire con WDT o blind shaker', 'Cambiare caffè', 'Alzare la temperatura'], e: 'Dose e distribuzione sono le prime fonti di variabilità: 1 g di differenza vale circa 4 secondi.', cap: 'cap. 7 e 8'},
+  {s: 'Con il portafiltro senza beccucci, durante lo shot parte uno spruzzo che finisce fuori dalla tazza.', a: ['Migliorare la preparazione del panetto: c’è un canale o una fessura', 'Aumentare la dose di molto', 'Usare acqua più dura'], e: 'Gli spruzzi nascono da un canale importante, da un foro ostruito o da una fessura nel panetto.', cap: 'cap. 7'},
+  {s: 'Il caffè ha due mesi e la crema è quasi sparita.', a: ['Usare caffè più fresco, o conservarlo a dosi in congelatore', 'Macinare più grosso', 'Allungare il rapporto'], e: 'La crema è CO₂ emulsionata: con l’invecchiamento i chicchi la perdono.', cap: 'cap. 10'},
+  {s: 'Il caffè è stato tostato ieri: ogni shot è diverso e la messa a punto sembra impossibile.', a: ['Farlo riposare circa 10 giorni', 'Macinare finissimo', 'Usare un profilo a 9 bar piatto'], e: 'La CO₂ dei chicchi freschissimi crea sacche di gas nel panetto. La distanza tra le macine necessaria si stabilizza dopo circa 10 giorni.', cap: 'cap. 8 e 10'},
+  {s: 'Vuoi più pulizia aromatica e resa da un caffè a tostatura chiara.', a: ['Un bloom e un macinacaffè unimodale', 'Un rapporto più corto e il 9 bar piatto', 'Una tostatura più scura'], e: 'Il bloom satura il panetto e allunga il contatto; l’unimodale dà meno fini e sapori più separati.', cap: 'cap. 8 e 9'},
+];
+
+function shuffle(a, r = Math.random){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+function runQuiz(el, items, kind){
+  let order = shuffle(items.map((_, i) => i)), idx = 0, score = 0;
+  const render = () => {
+    if (idx >= order.length){
+      const best = save[kind];
+      if (best == null || score > best){ save[kind] = score; persist(); }
+      el.innerHTML = `<div class="end"><h2>${score} su ${order.length}</h2>
+        <p>${score === order.length ? 'Perfetto: conosci il libro a memoria.' : score >= order.length * 0.7 ? 'Ottimo lavoro. Rileggi le spiegazioni delle risposte sbagliate.' : 'Buon inizio. Ogni risposta rimanda al capitolo da rileggere.'}</p>
+        <p>Miglior risultato: ${Math.max(score, best ?? 0)} su ${order.length}.</p>
+        <button class="next" type="button">Ricomincia</button></div>`;
+      el.querySelector('.next').onclick = () => { order = shuffle(items.map((_, i) => i)); idx = 0; score = 0; render(); };
+      return;
+    }
+    const it = items[order[idx]];
+    const opts = shuffle(it.a.map((t, i) => ({t, ok: i === 0})));
+    el.innerHTML = `<div class="qmeta"><span>${kind === 'quiz' ? 'Domanda' : 'Caso'} ${idx + 1} di ${order.length}</span><span>Corrette ${score}</span></div>
+      <div class="bar"><i style="width:${idx / order.length * 100}%"></i></div>
+      ${kind === 'quiz' ? `<h2>${it.q}</h2>` : `<h2>Che cosa fai?</h2><p class="scen">${it.s}</p>`}
+      <div class="opts">${opts.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o.t}</button>`).join('')}</div>
+      <div class="after"></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      el.querySelectorAll('.opt').forEach((x, i) => { x.disabled = true; if (opts[i].ok) x.classList.add('right'); });
+      if (!o.ok) b.classList.add('wrong'); else score++;
+      el.querySelector('.after').innerHTML = `<div class="expl"><b>${o.ok ? 'Giusto.' : 'Non proprio.'}</b>${it.e} <em>${it.cap}</em></div>
+        <button class="next" type="button">${idx + 1 < order.length ? 'Avanti' : 'Vedi il risultato'}</button>`;
+      const n = el.querySelector('.next'); n.onclick = () => { idx++; render(); }; n.focus();
+    });
+  };
+  render();
+}
+
+/* ---------- tab ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+  document.querySelectorAll('section[role=tabpanel]').forEach(s => s.hidden = s.id !== b.getAttribute('aria-controls'));
+  if (b.id === 't-sim') { drawShot(state.lastSer || null, 1e9); drawChart(); }
+}));
+
+/* ---------- avvio ---------- */
+buildControls(); selectLevel(0); updateScore();
+runQuiz($('#quiz'), QUIZ, 'quiz');
+runQuiz($('#cases'), CASES, 'cases');
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!state.busy){ drawShot(state.lastSer || null, 1e9); drawChart(); } }, 120); });
+})();
+
+</script>
+</body>
+</html>
