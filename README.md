@@ -2,7 +2,7 @@
 
 Un gioco per imparare la fisica dell'espresso, basato su *The Physics of Espresso* di Jonathan Gagné.
 
-- **Simulatore**: nove livelli. Regoli macinatura, dose, rapporto, filtro, preparazione del panetto, profilo e temperatura, poi estrai lo shot e cerchi di centrare il bersaglio (resa e concentrazione).
+- **Simulatore**: nove livelli. Regoli macinatura, dose, rapporto, filtro, preparazione del panetto, profilo e temperatura, poi estrai lo shot e lo giudichi come al bancone, senza rifrattometro: tempo, peso in tazza, assaggio e fondo del panetto.
 - **Quiz**: 18 domande sui concetti del libro, con spiegazione e capitolo di riferimento.
 - **Diagnosi**: 10 casi reali da risolvere.
 

@@ -2,92 +2,119 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDEFEA">
 <title>Laboratorio dell'espresso</title>
-<meta name="description" content="Un gioco per imparare la fisica dell'espresso: estrai shot virtuali, centra il bersaglio, risolvi casi e quiz. Basato su The Physics of Espresso di Jonathan Gagné.">
+<meta name="description" content="Un gioco per imparare la fisica dell'espresso: estrai shot virtuali, assaggia, correggi la ricetta, risolvi casi e quiz. Basato su The Physics of Espresso di Jonathan Gagné.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
 <style>
 :root{
   --paper:#EDEFEA; --panel:#F8F9F6; --rule:#C7CDC5; --grid:#DDE2DA;
   --ink:#1F2A27; --ink2:#55615C; --espresso:#4B2E22; --crema:#C8873A;
   --press:#2E5E8C; --target:#5E8C61; --bad:#B4483A;
-  --r:6px; --font:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px; --shadow:0 1px 2px rgba(31,42,39,.06),0 4px 14px rgba(31,42,39,.05);
+  --font:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:28px 28px;background-attachment:fixed}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
-header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;margin-bottom:18px}
-header.top h1{font-size:clamp(2rem,6vw,3.4rem);line-height:.95;margin:0;font-weight:750;font-stretch:80%;letter-spacing:-.02em;font-variation-settings:"wdth" 78}
+  background-size:28px 28px;background-attachment:fixed;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;margin-bottom:14px}
+header.top h1{font-size:clamp(2rem,6vw,3.4rem);line-height:.95;margin:0;font-weight:750;letter-spacing:-.02em;font-variation-settings:"wdth" 78}
 header.top p{margin:6px 0 0;max-width:56ch;color:var(--ink2)}
-.score{margin-left:auto;display:flex;gap:8px}
+.score{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:.9rem;white-space:nowrap}
 .pill b{font-variant-numeric:tabular-nums}
-nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-bottom:18px}
-nav.tabs button{font:inherit;font-weight:600;background:none;border:0;padding:10px 16px 8px;color:var(--ink2);cursor:pointer;border-radius:var(--r) var(--r) 0 0}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-bottom:16px;position:sticky;top:0;z-index:20;background:var(--paper);padding-top:6px}
+nav.tabs button{font:inherit;font-weight:650;background:none;border:0;padding:10px 18px 9px;color:var(--ink2);cursor:pointer;border-radius:var(--r) var(--r) 0 0}
 nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
-button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible,.lvl:focus-visible{outline:3px solid var(--crema);outline-offset:2px}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r)}
+button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible,.lvl:focus-visible,select:focus-visible{outline:3px solid var(--crema);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow)}
 /* livelli */
-.levels{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
-.lvl{flex:0 0 auto;font:inherit;text-align:left;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;cursor:pointer;min-width:140px}
-.lvl small{display:block;color:var(--ink2);font-size:.78rem}
+.levels{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.lvl{flex:0 0 auto;scroll-snap-align:start;font:inherit;font-weight:600;text-align:left;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;cursor:pointer;min-width:140px;color:var(--ink)}
+.lvl small{display:block;color:var(--ink2);font-size:.78rem;font-weight:400}
 .lvl .st{color:var(--crema);letter-spacing:1px;font-size:.85rem;margin-left:6px}
 .lvl[aria-current="true"]{border-color:var(--espresso);box-shadow:inset 0 0 0 1px var(--espresso);background:#fff}
-.brief{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:14px 16px;margin-bottom:16px}
+.brief{display:grid;grid-template-columns:1fr auto;gap:8px 18px;padding:14px 16px;margin-bottom:16px}
 .brief h2{margin:0;font-size:1.35rem;line-height:1.15}
 .brief .bag{color:var(--ink2);margin:2px 0 0}
-.brief .goal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.92rem}
-.brief .goal span{background:rgba(94,140,97,.14);border-radius:4px;padding:2px 8px}
+.brief .goal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.92rem;align-items:center}
+.brief .goal span{background:rgba(94,140,97,.14);border-radius:999px;padding:2px 10px}
 .brief .lesson{grid-column:1/-1;margin:2px 0 0;font-size:.95rem}
 .brief .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.btn2{font:inherit;font-size:.88rem;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:5px 10px;cursor:pointer;color:var(--ink)}
+.btn2{font:inherit;font-size:.88rem;background:#fff;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
 .btn2:hover{border-color:var(--ink2)}
 .free{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.free select,.free input[type=number]{font:inherit;padding:3px 6px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink)}
+.free select,.free input[type=number]{font:inherit;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
 /* simulatore */
 .sim{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:16px;align-items:start}
-.controls{padding:6px 16px 16px;position:sticky;top:10px}
-fieldset{border:0;border-top:1px solid var(--rule);margin:10px 0 0;padding:10px 0 0}
+.controls{padding:6px 16px 0;position:sticky;top:62px;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+fieldset{border:0;border-top:1px solid var(--rule);margin:10px 0 0;padding:10px 0 0;min-width:0}
 fieldset:first-of-type{border-top:0}
 legend{font-weight:700;font-size:1.02rem;padding:0}
-.ctl{margin:10px 0 0}
+.ctl{margin:12px 0 0}
 .ctl .lab{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}
-.ctl .lab output{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
-.ctl .hint{font-size:.78rem;color:var(--ink2);display:flex;justify-content:space-between}
-input[type=range]{width:100%;accent-color:var(--espresso);margin:6px 0 0;height:24px}
-.seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;position:relative}
+.ctl .lab output{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
+.ctl .hint{font-size:.78rem;color:var(--ink2);display:flex;justify-content:space-between;padding:0 46px}
+.rrow{display:flex;align-items:center;gap:8px;margin-top:4px}
+.step{flex:0 0 38px;height:38px;font:inherit;font-size:1.2rem;font-weight:700;line-height:1;border:1px solid var(--rule);background:#fff;color:var(--espresso);border-radius:50%;cursor:pointer;padding:0}
+.step:active{background:var(--grid)}
+input[type=range]{--pct:50%;flex:1;min-width:0;-webkit-appearance:none;appearance:none;background:transparent;height:34px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--crema) var(--pct),var(--rule) var(--pct))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--espresso);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--rule)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--crema)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--espresso);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.seg{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;position:relative}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{font-size:.86rem;border:1px solid var(--rule);background:#fff;border-radius:4px;padding:4px 9px;cursor:pointer;user-select:none}
+.seg label{font-size:.88rem;border:1px solid var(--rule);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .seg input:checked+label{background:var(--espresso);border-color:var(--espresso);color:#fff}
-.go{width:100%;margin-top:16px;font:inherit;font-size:1.15rem;font-weight:700;background:var(--espresso);color:#fff;border:0;border-radius:var(--r);padding:13px;cursor:pointer}
-.go:disabled{opacity:.6;cursor:progress}
-.instr{display:grid;gap:16px}
-.card{padding:14px 16px}
+.seg input[type=checkbox]+label::before{content:"+";display:inline-block;width:1em;font-weight:700}
+.seg input[type=checkbox]:checked+label::before{content:"✓"}
+.gobar{position:sticky;bottom:0;z-index:2;margin:14px -16px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(248,249,246,0),var(--panel) 14px)}
+.go{width:100%;font:inherit;font-size:1.15rem;font-weight:700;background:var(--espresso);color:#fff;border:0;border-radius:999px;padding:14px;cursor:pointer;box-shadow:0 4px 14px rgba(75,46,34,.3)}
+.go:active{transform:translateY(1px)}
+.go:disabled{opacity:.65;cursor:progress}
+.instr{display:grid;gap:16px;min-width:0}
+.card{padding:14px 16px;min-width:0}
 .card h3{margin:0 0 6px;font-size:1.05rem}
-.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.legend{display:flex;gap:12px;font-size:.8rem;color:var(--ink2);flex-wrap:wrap}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.legend{display:flex;gap:4px 12px;font-size:.8rem;color:var(--ink2);flex-wrap:wrap}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
 canvas{display:block;width:100%}
-.live{display:flex;gap:18px;font-variant-numeric:tabular-nums;font-size:.95rem;color:var(--ink2)}
+.live{display:flex;gap:6px 18px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:.95rem;color:var(--ink2);margin:4px 0 6px}
 .live b{color:var(--ink);font-size:1.25rem;font-variation-settings:"wdth" 80}
-.readouts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
-.ro{border-left:3px solid var(--rule);padding:2px 0 2px 9px}
+.readouts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.ro{border-left:3px solid var(--rule);padding:2px 0 2px 9px;min-width:0}
 .ro span{display:block;font-size:.78rem;color:var(--ink2)}
-.ro b{white-space:nowrap;font-size:1.7rem;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 75}
+.ro b{white-space:nowrap;font-size:1.6rem;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 75}
 .ro.ok{border-color:var(--target)} .ro.no{border-color:var(--bad)}
 .verdict{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
-.verdict .taste{font-size:1.3rem;font-weight:700;margin:0}
-.verdict .stars{font-size:1.6rem;color:var(--crema);letter-spacing:3px;align-self:start}
+.verdict .taste{font-size:1.3rem;font-weight:700;margin:0;color:var(--ink)}
+.verdict .stars{font-size:1.6rem;color:var(--crema);letter-spacing:3px;align-self:start;white-space:nowrap}
 .verdict .stars .off{color:var(--rule)}
 .verdict p{grid-column:1/-1;margin:0;color:var(--ink2)}
 .tips{grid-column:1/-1;margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
-.tips li{background:#fff;border:1px solid var(--rule);border-left:3px solid var(--crema);border-radius:4px;padding:7px 10px;font-size:.93rem}
+.tips li{background:#fff;border:1px solid var(--rule);border-left:3px solid var(--crema);border-radius:6px;padding:8px 10px;font-size:.93rem}
 .tips li em{font-style:normal;color:var(--ink2);font-size:.82rem;white-space:nowrap}
+.only-m{display:none}
 .twin{display:grid;grid-template-columns:3fr 2fr;gap:16px}
 .empty{color:var(--ink2);font-size:.95rem;margin:4px 0 0}
+/* assaggio */
+.tbars{display:grid;gap:10px;margin:8px 0 4px}
+.tb{display:grid;grid-template-columns:5.5em 1fr 4.2em;align-items:center;gap:10px;font-size:.92rem}
+.tb .trk{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.tb .trk i{display:block;height:100%;border-radius:6px;width:0;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.tb em{font-style:normal;color:var(--ink2);font-size:.82rem;text-align:right}
+.hist{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--rule);list-style:none;display:grid;gap:4px;font-size:.88rem;font-variant-numeric:tabular-nums}
+.hist li{display:grid;grid-template-columns:2em 1fr auto;gap:8px;color:var(--ink2)}
+.hist li b{color:var(--ink);font-weight:600}
+.hist li .hs{color:var(--crema);letter-spacing:1px}
+.hist li:last-child{color:var(--ink)}
 .puckwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
 .puckwrap p{margin:0;font-size:.88rem;color:var(--ink2);text-align:center;max-width:32ch}
 .streak{font-size:.92rem;margin-top:8px}
@@ -95,12 +122,12 @@ canvas{display:block;width:100%}
 .qwrap{max-width:760px;margin:0 auto}
 .qcard{padding:20px}
 .qmeta{display:flex;justify-content:space-between;color:var(--ink2);font-size:.9rem;margin-bottom:8px}
-.bar{height:4px;background:var(--grid);border-radius:2px;margin-bottom:16px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--espresso);width:0;transition:width .3s}
+.bar{height:6px;background:var(--grid);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--crema);width:0;transition:width .3s}
 .qcard h2{font-size:1.4rem;line-height:1.25;margin:0 0 14px}
-.scen{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin:0 0 14px}
+.scen{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;margin:0 0 14px}
 .opts{display:grid;gap:8px}
-.opt{font:inherit;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:11px 14px;cursor:pointer;color:var(--ink)}
+.opt{font:inherit;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:12px 14px;min-height:48px;cursor:pointer;color:var(--ink)}
 .opt:hover:not(:disabled){border-color:var(--ink2)}
 .opt:disabled{cursor:default}
 .opt.right{border-color:var(--target);background:#EAF2EA;box-shadow:inset 3px 0 0 var(--target)}
@@ -108,22 +135,46 @@ canvas{display:block;width:100%}
 .expl{margin-top:14px;padding:12px 14px;border-radius:var(--r);background:#fff;border:1px solid var(--rule)}
 .expl b{display:block;margin-bottom:2px}
 .expl em{font-style:normal;color:var(--ink2);font-size:.85rem}
-.next{margin-top:14px;font:inherit;font-weight:700;background:var(--espresso);color:#fff;border:0;border-radius:var(--r);padding:10px 18px;cursor:pointer}
+.next{margin-top:14px;font:inherit;font-weight:700;background:var(--espresso);color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
 .end h2{font-size:2rem;margin:0 0 6px}
 footer{margin-top:28px;color:var(--ink2);font-size:.85rem;max-width:70ch}
 footer a{color:inherit}
 [hidden]{display:none!important}
 @media (max-width:860px){
   .sim{grid-template-columns:1fr}
-  .controls{position:static}
+  .controls{position:static;max-height:none;overflow:visible}
   .twin{grid-template-columns:1fr}
-  .readouts{grid-template-columns:repeat(3,1fr)}
-  .score{margin-left:0}
   .brief{grid-template-columns:1fr}
   .brief .side{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
-  .ro b{font-size:1.35rem}
-  .live{gap:12px;font-size:.88rem;flex-wrap:wrap}
+  .only-m{display:inline-block}
+}
+@media (max-width:600px){
+  body{background-attachment:scroll;font-size:15.5px}
+  .wrap{padding-top:14px}
+  header.top{gap:10px}
+  header.top h1{font-size:2.5rem}
+  header.top>div:first-child{min-width:0}
+  header.top p{font-size:.92rem}
+  .score{margin-left:0;width:100%}
+  .score .pill{flex:1;text-align:center;padding:5px 8px}
+  nav.tabs{margin:0 -16px 14px;padding:6px 12px 0;gap:2px}
+  nav.tabs button{flex:1;padding:11px 6px 10px}
+  .levels{margin:0 -16px;padding:2px 16px 12px;scroll-padding:0 16px}
+  .lvl{min-width:132px}
+  .brief,.card,.qcard{padding:14px}
+  .controls{padding:4px 14px 0}
+  .gobar{margin:14px -14px 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+  .seg label{padding:8px 12px;font-size:.9rem}
+  .readouts{grid-template-columns:repeat(3,1fr);gap:10px 8px}
+  .ro b{font-size:1.3rem}
+  .live{gap:4px 14px;font-size:.85rem}
   .live b{font-size:1.1rem}
+  .verdict .taste{font-size:1.15rem}
+  .verdict .stars{font-size:1.35rem}
+  .qcard h2{font-size:1.2rem}
+}
+@media (hover:none){
+  .btn2:hover,.opt:hover:not(:disabled){border-color:var(--rule)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -133,7 +184,7 @@ footer a{color:inherit}
 <header class="top">
   <div>
     <h1>Laboratorio<br>dell'espresso</h1>
-    <p>Estrai shot virtuali, centra il bersaglio e scopri perché funziona. Un gioco basato su <i>The Physics of Espresso</i> di Jonathan Gagné.</p>
+    <p>Estrai shot virtuali, assaggia, correggi la ricetta e scopri perché funziona. Un gioco basato su <i>The Physics of Espresso</i> di Jonathan Gagné.</p>
   </div>
   <div class="score" aria-live="polite">
     <span class="pill">Stelle <b id="sStars">0</b></span>
@@ -160,14 +211,15 @@ footer a{color:inherit}
           <div class="legend"><span><i style="background:var(--press)"></i>pressione (bar)</span><span><i style="background:var(--crema)"></i>portata (g/s)</span><span><i style="background:var(--espresso);opacity:.35;height:8px"></i>peso in tazza (g)</span></div>
         </div>
         <div class="live"><span>Tempo <b id="lvT">0,0</b> s</span><span>In tazza <b id="lvW">0,0</b> g</span><span>Pressione <b id="lvP">0,0</b> bar</span></div>
-        <canvas id="cShot" height="230" aria-label="Grafico di pressione, portata e peso durante lo shot" role="img"></canvas>
+        <canvas id="cShot" height="220" aria-label="Grafico di pressione, portata e peso durante lo shot" role="img"></canvas>
         <div id="results" aria-live="polite"><p class="empty">Regola la ricetta e premi <b>Estrai lo shot</b>. Il grafico mostra pressione e portata secondo per secondo.</p></div>
       </div>
       <div class="twin">
         <div class="card panel">
-          <div class="cardhead"><h3>Il bersaglio</h3><span class="legend">ogni punto è uno shot</span></div>
-          <canvas id="cChart" height="300" role="img" aria-label="Grafico resa di estrazione contro concentrazione, con la zona obiettivo"></canvas>
-          <p class="empty" style="font-size:.85rem">La concentrazione è la resa divisa per il rapporto: per questo ogni rapporto è una retta. Macinatura, temperatura e profilo ti spostano lungo la retta; il rapporto ti fa cambiare retta.</p>
+          <div class="cardhead"><h3>L'assaggio</h3><span class="legend">senza strumenti: solo il palato</span></div>
+          <div class="tbars" id="taste"></div>
+          <p class="empty" id="tasteTxt" style="font-size:.85rem">Aspro e sapido vuol dire sottoestratto, amaro e secco vuol dire sovraestratto. In mezzo c'è la dolcezza: è lì che vuoi arrivare.</p>
+          <ol class="hist" id="hist" aria-label="Shot precedenti" hidden></ol>
         </div>
         <div class="card panel puckwrap">
           <div class="cardhead" style="width:100%"><h3>Il panetto esausto</h3></div>
@@ -319,22 +371,22 @@ function updateScore(){
 }
 
 /* ---------- livelli ---------- */
-const STYLE_TRAD = {name: 'Espresso tradizionale', ratio: 'circa 1:2', ey: [18.5, 21.5], tds: [8.5, 11], time: [25, 32]};
+const STYLE_TRAD = {name: 'Espresso tradizionale', ratio: 'circa 1:2', r: [1.8, 2.3], ey: [18.5, 21.5], time: [25, 32]};
 const LEVELS = [
   {id: 'classico', name: 'Il classico', tag: 'La macinatura',
    coffee: {roast: 'media', days: 14, decaf: false, clumpy: false},
    bag: 'Brasile naturale, tostatura media, tostato da 14 giorni.',
    target: STYLE_TRAD,
-   lesson: 'La macinatura è la leva principale: più fine significa shot più lento e più estratto. Parti da qui e osserva come si sposta il punto sul bersaglio.'},
+   lesson: 'La macinatura è la leva principale: più fine significa shot più lento e più estratto. Parti da qui: guarda come cambiano il tempo e il sapore.'},
   {id: 'ristretto', name: 'Ristretto scuro', tag: 'Il rapporto',
    coffee: {roast: 'scura', days: 12, decaf: false, clumpy: false},
    bag: 'Miscela a tostatura scura, tostata da 12 giorni.',
-   target: {name: 'Ristretto', ratio: 'circa 1:1–1:1,5', ey: [16, 19], tds: [12, 15], time: [20, 30]},
-   lesson: 'Il rapporto decide l’intensità. Accorciandolo sali sulle rette del bersaglio: più concentrato, meno estratto.'},
+   target: {name: 'Ristretto', ratio: 'circa 1:1–1:1,5', r: [1, 1.5], ey: [16, 19], time: [20, 30]},
+   lesson: 'Il rapporto decide l’intensità. Accorciandolo il caffè diventa più denso e concentrato, ma estrai meno: a parità di macinatura tende all’aspro.'},
   {id: 'kenya', name: 'Kenya chiaro', tag: 'Tostature chiare',
    coffee: {roast: 'chiara', days: 21, decaf: false, clumpy: true},
    bag: 'Kenya lavato, tostatura chiara, tostato da 21 giorni. Il macinato tende a fare grumi.',
-   target: {name: 'Espresso moderno', ratio: 'circa 1:2,5', ey: [21, 24], tds: [8, 9.6], time: [25, 65]},
+   target: {name: 'Espresso moderno', ratio: 'circa 1:2,5', r: [2.2, 2.8], ey: [21, 24], time: [25, 65]},
    lesson: 'Le tostature chiare estraggono a fatica. Servono macinatura fine, temperatura alta e un flusso uniforme: filtro moderno o carta sul fondo, WDT, magari un bloom.'},
   {id: 'fresco', name: 'Troppo fresco', tag: 'Il riposo',
    coffee: {roast: 'media', days: 2, decaf: false, clumpy: false},
@@ -344,23 +396,23 @@ const LEVELS = [
   {id: 'decaf', name: 'Il decaffeinato', tag: 'Migrazione dei fini',
    coffee: {roast: 'media', days: 16, decaf: true, clumpy: true},
    bag: 'Decaffeinato, tostatura media, tostato da 16 giorni. Fragile e ricco di fini.',
-   target: {name: 'Espresso tradizionale', ratio: 'circa 1:2', ey: [18, 21], tds: [8.5, 11], time: [25, 33]},
+   target: {name: 'Espresso tradizionale', ratio: 'circa 1:2', r: [1.8, 2.3], ey: [18, 21], time: [25, 33]},
    lesson: 'Nei decaffeinati i fini migrano verso il fondo e la resistenza sale durante lo shot: guarda la portata che cala nel grafico.'},
   {id: 'rao', name: 'Rao Allongé', tag: 'Rapporti lunghi',
    coffee: {roast: 'chiara', days: 20, decaf: false, clumpy: false},
    bag: 'Etiopia lavato, tostatura chiara, tostato da 20 giorni.',
-   target: {name: 'Rao Allongé', ratio: 'circa 1:5', ey: [21, 24.5], tds: [4.2, 5], time: [22, 38]},
+   target: {name: 'Rao Allongé', ratio: 'circa 1:5', r: [4.5, 5.5], ey: [21, 24.5], time: [22, 38]},
    lesson: 'Macinatura molto più grossa e portata alta e costante (4 mL/s): un allongé pulito, senza astringenza.'},
   {id: 'turbo', name: 'Turbo shot', tag: 'Portate veloci',
    coffee: {roast: 'chiara', days: 18, decaf: false, clumpy: false},
    bag: 'Colombia lavato, tostatura chiara, tostato da 18 giorni.',
-   target: {name: 'Turbo shot', ratio: 'circa 1:2,5', ey: [18.5, 21.5], tds: [7.4, 8.8], time: [10, 20]},
+   target: {name: 'Turbo shot', ratio: 'circa 1:2,5', r: [2.2, 2.8], ey: [18.5, 21.5], time: [10, 20]},
    lesson: 'Portata alta e macinatura grossa: uno shot rapido che esalta acidità e pulizia. Un macinacaffè unimodale aiuta.'},
   {id: 'ripeti', name: 'Tre su tre', tag: 'Ripetibilità',
    coffee: {roast: 'media', days: 14, decaf: false, clumpy: false},
    bag: 'La stessa miscela del primo livello.',
    target: STYLE_TRAD, repeat: true,
-   lesson: 'Tre shot di fila sul bersaglio, con tempi entro 2 secondi l’uno dall’altro. La ripetibilità si costruisce prima dell’estrazione: bilancia precisa e buona distribuzione.'},
+   lesson: 'Tre shot di fila riusciti, con tempi entro 2 secondi l’uno dall’altro. La ripetibilità si costruisce prima dell’estrazione: bilancia precisa e buona distribuzione.'},
   {id: 'libero', name: 'Laboratorio libero', tag: 'Sperimenta',
    coffee: {roast: 'media', days: 14, decaf: false, clumpy: false},
    bag: 'Scegli tu il caffè e prova le combinazioni che vuoi.',
@@ -402,10 +454,16 @@ function buildControls(){
       const d = document.createElement('div'); d.className = 'ctl';
       if (c.type === 'range'){
         d.innerHTML = `<label class="lab" for="in-${c.id}"><span>${c.label}</span><output id="out-${c.id}"></output></label>
+          <div class="rrow"><button type="button" class="step" data-d="-1" aria-label="${c.label}: meno">−</button>
           <input type="range" id="in-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}">
+          <button type="button" class="step" data-d="1" aria-label="${c.label}: più">+</button></div>
           ${c.hint ? `<div class="hint"><span>${c.hint[0]}</span><span>${c.hint[1]}</span></div>` : ''}`;
         const inp = d.querySelector('input');
         inp.addEventListener('input', () => { state.p[c.id] = +inp.value; refreshOutputs(); });
+        d.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
+          const v = Math.round((state.p[c.id] + b.dataset.d * c.step) * 1000) / 1000;
+          state.p[c.id] = Math.max(c.min, Math.min(c.max, v)); inp.value = state.p[c.id]; refreshOutputs();
+        }));
       } else if (c.type === 'seg'){
         d.innerHTML = `<div class="lab"><span id="lb-${c.id}">${c.label}</span></div><div class="seg" role="radiogroup" aria-labelledby="lb-${c.id}">` +
           c.opts.map(([v, t]) => `<input type="radio" name="${c.id}" id="r-${c.id}-${v}" value="${v}"><label for="r-${c.id}-${v}">${t}</label>`).join('') + '</div>';
@@ -418,8 +476,9 @@ function buildControls(){
     }
     f.appendChild(fs);
   }
+  const bar = document.createElement('div'); bar.className = 'gobar';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.id = 'go'; b.textContent = 'Estrai lo shot';
-  b.addEventListener('click', pull); f.appendChild(b);
+  b.addEventListener('click', pull); bar.appendChild(b); f.appendChild(bar);
 }
 function syncControls(){
   for (const g of CONTROLS) for (const c of g.items){
@@ -431,7 +490,10 @@ function syncControls(){
   refreshOutputs();
 }
 function refreshOutputs(){
-  for (const g of CONTROLS) for (const c of g.items) if (c.type === 'range') $(`#out-${c.id}`).textContent = c.out(state.p[c.id]);
+  for (const g of CONTROLS) for (const c of g.items) if (c.type === 'range'){
+    $(`#out-${c.id}`).textContent = c.out(state.p[c.id]);
+    $(`#in-${c.id}`).style.setProperty('--pct', `${(state.p[c.id] - c.min) / (c.max - c.min) * 100}%`);
+  }
 }
 
 /* ---------- livelli e brief ---------- */
@@ -445,6 +507,8 @@ function buildLevels(){
     b.addEventListener('click', () => selectLevel(i));
     box.appendChild(b);
   });
+  const cur = box.children[state.lvl];
+  if (cur) box.scrollLeft = cur.offsetLeft - (box.clientWidth - cur.offsetWidth) / 2;
 }
 const ROAST_TXT = {chiara: 'chiara', media: 'media', scura: 'scura'};
 function buildBrief(){
@@ -452,7 +516,7 @@ function buildBrief(){
   const days = c.days === 1 ? '1 giorno' : `${c.days} giorni`;
   let html = `<div><h2>${L.name}</h2><p class="bag">${L.bag}${c.days !== L.coffee.days ? ` Ora è a ${days} dalla tostatura.` : ''}</p></div>
     <div class="side"><button type="button" class="btn2" id="rest">Fai riposare il caffè (+7 giorni)</button><button type="button" class="btn2" id="reset">Ricetta iniziale</button></div>`;
-  if (t) html += `<div class="goal" aria-label="Obiettivo"><b style="font-size:.92rem">Obiettivo</b><span>${t.name}, ${t.ratio}</span><span>Resa ${fmt(t.ey[0])}–${fmt(t.ey[1])} %</span><span>TDS ${fmt(t.tds[0])}–${fmt(t.tds[1])} %</span><span>Tempo ${t.time[0]}–${t.time[1]} s</span><span>Uniformità almeno 75</span></div>`;
+  if (t) html += `<div class="goal" aria-label="Obiettivo"><b style="font-size:.92rem">Obiettivo</b><span>${t.name}, ${t.ratio}</span><span>Rapporto 1:${fmt(t.r[0])}–1:${fmt(t.r[1])}</span><span>Tempo ${t.time[0]}–${t.time[1]} s</span><span>Gusto equilibrato</span><span>Uniformità almeno 75</span></div>`;
   else html += `<div class="free">
       <label>Tostatura <select id="fRoast"><option value="chiara">chiara</option><option value="media">media</option><option value="scura">scura</option></select></label>
       <label>Giorni dalla tostatura <input id="fDays" type="number" min="1" max="120" style="width:5em"></label>
@@ -477,7 +541,7 @@ function selectLevel(i){
   $('#results').innerHTML = '<p class="empty">Regola la ricetta e premi <b>Estrai lo shot</b>. Il grafico mostra pressione e portata secondo per secondo.</p>';
   $('#puckTxt').textContent = 'Dopo lo shot vedrai il fondo del panetto: le zone scure sono rimaste sottoestratte.';
   ['#lvT', '#lvW', '#lvP'].forEach(s => $(s).textContent = '0,0');
-  drawShot(null, 0); drawChart(); drawPuck(null);
+  drawShot(null, 0); drawTaste(null); drawHistory(); drawPuck(null);
 }
 
 /* ---------- serie temporale dello shot ---------- */
@@ -541,44 +605,31 @@ function drawShot(ser, upto){
   const line = (key, col, wdt) => { g.beginPath(); pts.forEach((o, i) => i ? g.lineTo(X(o.t), Y(o[key])) : g.moveTo(X(o.t), Y(o[key]))); g.strokeStyle = col; g.lineWidth = wdt; g.stroke(); };
   line('P', css('--press'), 2.2); line('F', css('--crema'), 2.2);
 }
-function drawChart(){
-  const cv = $('#cChart'); const {g, w, h} = setupCanvas(cv);
-  const L = 40, R = w - 12, Tp = 12, B = h - 38;
-  const x0 = 12, x1 = 27, y0 = 2, y1 = 17;
-  const X = v => L + (v - x0) / (x1 - x0) * (R - L), Y = v => B - (v - y0) / (y1 - y0) * (B - Tp);
-  g.font = `12px ${css('--font')}`;
-  g.strokeStyle = css('--grid'); g.fillStyle = css('--ink2'); g.lineWidth = 1;
-  for (let v = 12; v <= 27; v += 3){ g.beginPath(); g.moveTo(X(v), Tp); g.lineTo(X(v), B); g.stroke(); g.textAlign = 'center'; g.fillText(v, X(v), B + 15); }
-  for (let v = 2; v <= 17; v += 3){ g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(R, Y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(v, L - 6, Y(v) + 4); }
-  g.textAlign = 'center'; g.fillText('Resa di estrazione (%)', (L + R) / 2, h - 6);
-  g.save(); g.translate(12, (Tp + B) / 2); g.rotate(-Math.PI / 2); g.fillText('Concentrazione TDS (%)', 0, 0); g.restore();
-  const t = LEVELS[state.lvl].target;
-  if (t){
-    g.fillStyle = css('--target'); g.globalAlpha = .18; g.fillRect(X(t.ey[0]), Y(t.tds[1]), X(t.ey[1]) - X(t.ey[0]), Y(t.tds[0]) - Y(t.tds[1]));
-    g.globalAlpha = 1; g.strokeStyle = css('--target'); g.lineWidth = 1.5; g.strokeRect(X(t.ey[0]), Y(t.tds[1]), X(t.ey[1]) - X(t.ey[0]), Y(t.tds[0]) - Y(t.tds[1]));
-  }
-  // rette del rapporto
-  g.save(); g.beginPath(); g.rect(L, Tp, R - L, B - Tp); g.clip();
-  for (const r of [1, 1.5, 2, 2.5, 3, 4, 5]){
-    const cur = Math.abs(r - state.p.ratio) < 0.05;
-    g.beginPath(); g.moveTo(X(x0), Y(x0 / r)); g.lineTo(X(x1), Y(x1 / r));
-    g.setLineDash(cur ? [] : [4, 4]); g.strokeStyle = cur ? css('--espresso') : css('--rule'); g.lineWidth = cur ? 1.5 : 1; g.stroke();
-    g.setLineDash([]);
-  }
-  g.restore();
-  g.fillStyle = css('--ink2'); g.textAlign = 'left'; g.font = `11px ${css('--font')}`;
-  for (const r of [1, 1.5, 2, 2.5, 3, 4, 5]){
-    let ex = x1, ey = x1 / r; if (ey > y1) { ex = y1 * r; ey = y1; }
-    const lx = Math.min(X(ex) - 26, R - 26), ly = Math.max(Tp + 10, Y(ey) + (ey >= y1 ? 12 : -4));
-    g.fillText('1:' + String(r).replace('.', ','), lx, ly);
-  }
-  state.shots.forEach((s, i) => {
-    const last = i === state.shots.length - 1;
-    const px = X(Math.max(x0, Math.min(x1, s.ey))), py = Y(Math.max(y0, Math.min(y1, s.tds)));
-    g.beginPath(); g.arc(px, py, last ? 7 : 4.5, 0, Math.PI * 2);
-    g.fillStyle = last ? css('--crema') : css('--ink2'); g.globalAlpha = last ? 1 : .45; g.fill(); g.globalAlpha = 1;
-    if (last){ g.lineWidth = 2; g.strokeStyle = css('--espresso'); g.stroke(); }
-  });
+const TASTE = [
+  ['acid', 'Acidità', '--crema', ['appena', 'vivace', 'aspra']],
+  ['sweet', 'Dolcezza', '--target', ['poca', 'media', 'piena']],
+  ['bitter', 'Amaro', '--espresso', ['appena', 'presente', 'forte']],
+  ['body', 'Corpo', '--press', ['leggero', 'medio', 'denso']],
+];
+function palate(s, t){
+  const lo = t ? t.ey[0] : 18.5, hi = t ? t.ey[1] : 21.5, mid = (lo + hi) / 2;
+  const cl = v => Math.max(0.04, Math.min(1, v));
+  const off = Math.max(0, lo - s.ey, s.ey - hi);
+  let sweet = 0.92 - 0.12 * Math.abs(s.ey - mid) / ((hi - lo) / 2) - 0.22 * off;
+  if (s.uni < 60) sweet -= 0.3; else if (s.uni < 75) sweet -= 0.1;
+  return {acid: cl(s.acid), sweet: cl(sweet), bitter: cl(s.bitter), body: cl((s.tds - 3) / 11)};
+}
+function drawTaste(s){
+  const v = s ? palate(s, LEVELS[state.lvl].target) : null;
+  $('#taste').innerHTML = TASTE.map(([k, name, col, words]) => {
+    const x = v ? v[k] : 0, w = v ? words[x < 0.38 ? 0 : x < 0.68 ? 1 : 2] : '–';
+    return `<div class="tb"><span>${name}</span><span class="trk"><i style="background:var(${col})" data-w="${Math.round(x * 100)}"></i></span><em>${w}</em></div>`;
+  }).join('');
+  requestAnimationFrame(() => $('#taste').querySelectorAll('i').forEach(i => i.style.width = i.dataset.w + '%'));
+}
+function drawHistory(){
+  const h = $('#hist'); h.hidden = !state.shots.length;
+  h.innerHTML = state.shots.map(x => `<li><span>${x.n}.</span><span><b>${x.word}</b> · ${fmt(x.time)} s · ${fmt(x.mass, 0)} g</span><span class="hs">${x.st == null ? '' : '★'.repeat(x.st) + '<span style="color:var(--rule)">' + '★'.repeat(3 - x.st) + '</span>'}</span></li>`).join('');
 }
 function drawPuck(s){
   const cv = $('#cPuck'); const dpr = window.devicePixelRatio || 1;
@@ -620,36 +671,39 @@ function drawPuck(s){
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /* ---------- valutazione ---------- */
-function stars(t, s){
+function stars(t, s, ratio){
   if (!t) return null;
-  const inE = s.ey >= t.ey[0] && s.ey <= t.ey[1], inT = s.tds >= t.tds[0] && s.tds <= t.tds[1], inTime = s.time >= t.time[0] && s.time <= t.time[1];
-  if (inE && inT && inTime && s.uni >= 75) return 3;
-  if (inE && inT) return 2;
-  if (s.ey >= t.ey[0] - 1.5 && s.ey <= t.ey[1] + 1.5 && s.tds >= t.tds[0] - 1.5 && s.tds <= t.tds[1] + 1.5) return 1;
+  const inE = s.ey >= t.ey[0] && s.ey <= t.ey[1], inR = ratio >= t.r[0] - 0.05 && ratio <= t.r[1] + 0.05, inTime = s.time >= t.time[0] && s.time <= t.time[1];
+  if (inE && inR && inTime && s.uni >= 75) return 3;
+  if (inE && inR) return 2;
+  if (s.ey >= t.ey[0] - 1.5 && s.ey <= t.ey[1] + 1.5 && ratio >= t.r[0] - 0.3 && ratio <= t.r[1] + 0.3) return 1;
   return 0;
 }
-function taste(s, c, t){
+function taste(s, c, t, ratio){
   const lo = t ? t.ey[0] : 18.5, hi = t ? t.ey[1] : 21.5;
   const roastNote = {chiara: 'acidità vivace, note floreali e fruttate', media: 'dolce, note di caramello e frutta secca', scura: 'cioccolato fondente, corpo pieno'}[c.roast];
   const body = s.tds > 11 ? 'corpo denso' : s.tds > 7 ? 'corpo medio' : 'corpo leggero';
-  if (s.uni < 60) return ['Irregolare', `Acido e amaro insieme, con un finale astringente: parte dell’acqua è passata da canali preferenziali. ${body[0].toUpperCase() + body.slice(1)}.`];
-  if (s.ey < lo - 0.01) return ['Sottoestratto', `Aspro e sapido, finale corto: mancano gli zuccheri e i composti più lenti a uscire. ${body[0].toUpperCase() + body.slice(1)}.`];
-  if (s.ey > hi + 0.01) return ['Sovraestratto', `Amaro e secco, con astringenza nel retrogusto. ${body[0].toUpperCase() + body.slice(1)}.`];
-  let tail = state.p.profile === 'piatto' && s.ey > (lo + hi) / 2 ? ' Il profilo piatto a 9 bar lascia un retrogusto un po’ amaro: prova la leva.' : '';
-  if (t && s.tds > t.tds[1]) return ['Equilibrato ma troppo intenso', `${roastNote}, ${body}. Per lo stile scelto è troppo concentrato.${tail}`];
-  if (t && s.tds < t.tds[0]) return ['Equilibrato ma acquoso', `${roastNote}, ${body}. Per lo stile scelto è troppo diluito.${tail}`];
+  const Body = body[0].toUpperCase() + body.slice(1);
+  if (s.uni < 60) return ['Irregolare', `Acido e amaro insieme, con un finale astringente: parte dell’acqua è passata da canali preferenziali. ${Body}.`];
+  if (s.ey < lo - 0.01) return lo - s.ey > 1.5
+    ? ['Sottoestratto', `Aspro e sapido, finale corto: mancano gli zuccheri e i composti più lenti a uscire. ${Body}.`]
+    : ['Un po’ aspro', `Ci sei quasi: un filo di acidità di troppo e poca dolcezza nel finale. ${Body}.`];
+  if (s.ey > hi + 0.01) return s.ey - hi > 1.5
+    ? ['Sovraestratto', `Amaro e secco, con astringenza nel retrogusto. ${Body}.`]
+    : ['Un po’ amaro', `Ci sei quasi: la dolcezza c’è, ma il finale tende all’amaro. ${Body}.`];
+  const tail = state.p.profile === 'piatto' && s.ey > (lo + hi) / 2 ? ' Il profilo piatto a 9 bar lascia un retrogusto un po’ amaro: prova la leva.' : '';
+  if (t && ratio < t.r[0] - 0.05) return ['Equilibrato ma troppo intenso', `${roastNote}, ${body}. Per lo stile scelto è troppo concentrato.${tail}`];
+  if (t && ratio > t.r[1] + 0.05) return ['Equilibrato ma acquoso', `${roastNote}, ${body}. Per lo stile scelto è troppo diluito.${tail}`];
   return ['Equilibrato', `${roastNote[0].toUpperCase() + roastNote.slice(1)}, ${body}.${tail}`];
 }
-function tips(s, c, t, p){
+function tips(s, c, t, p, ratio){
   const out = [];
   if (s.capped) out.push(['La pompa non riesce a tenere 4 mL/s: il panetto è troppo resistente e la pressione resta al massimo. Macina molto più grosso.', 'cap. 9']);
   if (t && !s.capped){
-    if (s.ey < t.ey[0]) out.push(['Resa bassa: macina più fine, alza la temperatura o allunga il contatto con una preinfusione o un bloom. Con le tostature chiare aiutano anche filtro moderno e carta sul fondo.', 'cap. 8']);
-    else if (s.ey > t.ey[1]) out.push(['Resa troppo alta: macina più grosso, abbassa la temperatura o accorcia il rapporto.', 'cap. 8']);
-    if (s.ey >= t.ey[0] - 1 && s.ey <= t.ey[1] + 1){
-      if (s.tds > t.tds[1]) out.push(['Troppo concentrato per questo stile: allunga il rapporto per scendere di retta sul bersaglio.', 'cap. 9']);
-      else if (s.tds < t.tds[0]) out.push(['Troppo diluito per questo stile: accorcia il rapporto per salire di retta sul bersaglio.', 'cap. 9']);
-    }
+    if (s.ey < t.ey[0]) out.push(['Sa di aspro: è sottoestratto. Macina più fine, alza la temperatura o allunga il contatto con una preinfusione o un bloom. Con le tostature chiare aiutano anche filtro moderno e carta sul fondo.', 'cap. 8']);
+    else if (s.ey > t.ey[1]) out.push(['Sa di amaro e secco: è sovraestratto. Macina più grosso, abbassa la temperatura o accorcia il rapporto.', 'cap. 8']);
+    if (ratio > t.r[1] + 0.05) out.push([`In tazza ${fmt(s.mass, 0)} g (1:${fmt(ratio)}): per questo stile è troppo lungo e diluito. Accorcia il rapporto.`, 'cap. 9']);
+    else if (ratio < t.r[0] - 0.05) out.push([`In tazza ${fmt(s.mass, 0)} g (1:${fmt(ratio)}): per questo stile è troppo corto e intenso. Allunga il rapporto.`, 'cap. 9']);
     if (s.time < t.time[0]) out.push([`Shot troppo veloce (${fmt(s.time)} s): macina più fine, oppure aumenta la dose (1 g in più vale circa 4 s).`, 'cap. 8']);
     else if (s.time > t.time[1]) out.push([`Shot troppo lento (${fmt(s.time)} s): macina più grosso, oppure riduci un po’ la dose.`, 'cap. 8']);
   }
@@ -658,13 +712,13 @@ function tips(s, c, t, p){
     if (s.volcano > 0.8) causes.push([s.volcano * 4, 'Effetto vulcano: con questo filtro la macinatura è troppo fine e il flusso diventa irregolare. Macina un po’ più grosso, oppure usa un filtro moderno o la carta sul fondo, che spostano il picco verso macinature più fini.', 'cap. 6']);
     if (s.edge > 0) causes.push([s.edge * 10, 'Bordo sottoestratto: nei filtri tradizionali i fori non arrivano alle pareti. Prova il filtro moderno o la carta sul fondo.', 'cap. 6']);
     if (['nessuna', 'colpetti', 'distributore'].includes(p.prep)) causes.push([c.clumpy ? 15 : 6, c.clumpy ? 'Il macinato fa grumi: rompili con il WDT o con un blind shaker.' : 'Distribuzione debole: WDT o blind shaker rendono il letto più uniforme.', 'cap. 7']);
-    if (p.tamp === 'convessa') causes.push([10, 'La base convessa lascia il panetto più spesso al bordo: in media –2,6 % di resa. Torna alla base piatta.', 'cap. 7']);
+    if (p.tamp === 'convessa') causes.push([10, 'La base convessa lascia il panetto più spesso al bordo e lì estrae meno. Torna alla base piatta.', 'cap. 7']);
     if (c.days < 5) causes.push([8, 'Caffè troppo fresco: la CO₂ crea sacche di gas nel panetto. Lascialo riposare almeno una settimana.', 'cap. 10']);
     if (c.decaf) causes.push([6, 'Decaffeinato: i fini migrano verso il fondo durante lo shot. Macina un po’ più grosso e distribuisci bene.', 'cap. 8']);
     causes.sort((a, b) => b[0] - a[0]);
     causes.slice(0, 2).forEach(x => out.push([x[1], x[2]]));
   }
-  if (!out.length && t) out.push(['Shot sul bersaglio. Prova a cambiare un solo parametro e prevedi dove finirà il punto prima di estrarre.', '']);
+  if (!out.length && t) out.push(['Shot riuscito. Prova a cambiare un solo parametro e prevedi come cambieranno tempo e sapore prima di estrarre.', '']);
   return out.slice(0, 3);
 }
 
@@ -690,8 +744,7 @@ function pull(){
 }
 function finish(s, c, p, L){
   state.busy = false; $('#go').disabled = false; $('#go').textContent = 'Estrai lo shot';
-  state.shots.push({ey: s.ey, tds: s.tds, time: s.time}); if (state.shots.length > 12) state.shots.shift();
-  const t = L.target, st = stars(t, s);
+  const t = L.target, ratio = s.mass / p.dose, st = stars(t, s, ratio);
   let earned = st;
   let streakHtml = '';
   if (L.repeat){
@@ -703,17 +756,19 @@ function finish(s, c, p, L){
     const spread = state.rep.length ? Math.max(...state.rep) - Math.min(...state.rep) : 0;
     const okRep = state.rep.length === 3 && spread <= 2;
     earned = okRep ? 3 : Math.min(st, 2);
-    streakHtml = `<p class="streak">Serie sul bersaglio: <b>${state.rep.length}/3</b>${state.rep.length > 1 ? `, scarto tra i tempi ${fmt(spread)} s` : ''}.${okRep ? ' Ripetibilità ottenuta.' : st < 2 ? ' Lo shot è uscito dal bersaglio: la serie riparte.' : ''}</p>`;
+    streakHtml = `<p class="streak">Serie di shot riusciti: <b>${state.rep.length}/3</b>${state.rep.length > 1 ? `, scarto tra i tempi ${fmt(spread)} s` : ''}.${okRep ? ' Ripetibilità ottenuta.' : st < 2 ? ' Lo shot non è riuscito: la serie riparte.' : ''}</p>`;
   }
   if (t && earned > (save.stars[L.id] || 0)){ save.stars[L.id] = earned; persist(); buildLevels(); }
-  const [word, desc] = taste(s, c, t);
+  const [word, desc] = taste(s, c, t, ratio);
+  state.n = (state.n || 0) + 1;
+  state.shots.push({n: state.n, word, time: s.time, mass: s.mass, st: t ? earned : null}); if (state.shots.length > 6) state.shots.shift();
   const cls = (v, r) => t ? (v >= r[0] && v <= r[1] ? 'ok' : 'no') : '';
-  const tl = tips(s, c, t, p);
+  const tl = tips(s, c, t, p, ratio);
   $('#results').innerHTML = `
     <div class="readouts">
       <div class="ro ${cls(s.time, t ? t.time : [0, 0])}"><span>Tempo</span><b>${fmt(s.time)} s</b></div>
-      <div class="ro ${cls(s.ey, t ? t.ey : [0, 0])}"><span>Resa</span><b>${fmt(s.ey)} %</b></div>
-      <div class="ro ${cls(s.tds, t ? t.tds : [0, 0])}"><span>TDS</span><b>${fmt(s.tds)} %</b></div>
+      <div class="ro"><span>In tazza</span><b>${fmt(s.mass, 0)} g</b></div>
+      <div class="ro ${cls(ratio, t ? [t.r[0] - 0.05, t.r[1] + 0.05] : [0, 0])}"><span>Rapporto</span><b>1:${fmt(ratio)}</b></div>
       <div class="ro ${t ? (s.uni >= 75 ? 'ok' : 'no') : ''}"><span>Uniformità</span><b>${Math.round(s.uni)}</b></div>
       <div class="ro"><span>Crema</span><b>${Math.round(s.crema)}</b></div>
     </div>
@@ -723,8 +778,10 @@ function finish(s, c, p, L){
       <p>${desc} Picco di pressione ${fmt(s.peak)} bar${s.creep > 0.1 ? ', resistenza in aumento durante lo shot (migrazione dei fini)' : ''}.</p>
       ${streakHtml ? `<div style="grid-column:1/-1">${streakHtml}</div>` : ''}
       <ul class="tips">${tl.map(([x, cap]) => `<li>${x} ${cap ? `<em>${cap}</em>` : ''}</li>`).join('')}</ul>
+      <div style="grid-column:1/-1"><button type="button" class="btn2 only-m" id="toRecipe">↑ Modifica la ricetta</button></div>
     </div>`;
-  drawChart(); drawPuck(s);
+  $('#toRecipe').addEventListener('click', () => $('#controls').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'start'}));
+  drawTaste(s); drawHistory(); drawPuck(s);
   const pt = [];
   if (s.edge + (p.tamp === 'convessa' ? 1 : 0) > 0) pt.push('il bordo scuro indica un bordo sottoestratto');
   if (s.uni < 70) pt.push('le macchie scure sono zone dove è passata poca acqua');
@@ -805,14 +862,14 @@ function runQuiz(el, items, kind){
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
   document.querySelectorAll('section[role=tabpanel]').forEach(s => s.hidden = s.id !== b.getAttribute('aria-controls'));
-  if (b.id === 't-sim') { drawShot(state.lastSer || null, 1e9); drawChart(); }
+  if (b.id === 't-sim') drawShot(state.lastSer || null, 1e9);
 }));
 
 /* ---------- avvio ---------- */
 buildControls(); selectLevel(0); updateScore();
 runQuiz($('#quiz'), QUIZ, 'quiz');
 runQuiz($('#cases'), CASES, 'cases');
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!state.busy){ drawShot(state.lastSer || null, 1e9); drawChart(); } }, 120); });
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!state.busy) drawShot(state.lastSer || null, 1e9); }, 120); });
 })();
 
 </script>
