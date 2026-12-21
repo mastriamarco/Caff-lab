@@ -16,7 +16,7 @@
   --font:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px;touch-action:manipulation}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:28px 28px;background-attachment:fixed;-webkit-tap-highlight-color:transparent}
@@ -52,7 +52,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible,.
 .free select,.free input[type=number]{font:inherit;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
 /* simulatore */
 .sim{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:16px;align-items:start}
-.controls{padding:6px 16px 0;position:sticky;top:62px;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+.controls{padding:6px 16px 0;position:sticky;top:62px;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto}
 fieldset{border:0;border-top:1px solid var(--rule);margin:10px 0 0;padding:10px 0 0;min-width:0}
 fieldset:first-of-type{border-top:0}
 legend{font-weight:700;font-size:1.02rem;padding:0}
@@ -354,7 +354,8 @@ function simulate(c, p, seed){
 'use strict';
 const $ = s => document.querySelector(s);
 const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cssCache = {};
+const css = n => cssCache[n] || (cssCache[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim());
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- salvataggi (facoltativi) ---------- */
@@ -580,9 +581,14 @@ function series(s, p){
 
 /* ---------- disegno ---------- */
 function setupCanvas(cv){
-  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute('height');
-  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return {g, w, h};
+  // l'altezza in CSS si legge una volta sola: cv.height riscrive l'attributo "height"
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const h = +(cv.dataset.h || (cv.dataset.h = cv.getAttribute('height')));
+  const w = cv.clientWidth, W = Math.round(w * dpr), H = Math.round(h * dpr);
+  cv.style.height = h + 'px';
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return {g, w, h};
 }
 function drawShot(ser, upto){
   const cv = $('#cShot'); const {g, w, h} = setupCanvas(cv);
@@ -869,7 +875,10 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('cl
 buildControls(); selectLevel(0); updateScore();
 runQuiz($('#quiz'), QUIZ, 'quiz');
 runQuiz($('#cases'), CASES, 'cases');
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!state.busy) drawShot(state.lastSer || null, 1e9); }, 120); });
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+  const cv = $('#cShot'), dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if (!state.busy && cv.clientWidth && Math.round(cv.clientWidth * dpr) !== cv.width) drawShot(state.lastSer || null, 1e9);
+}, 120); });
 })();
 
 </script>
